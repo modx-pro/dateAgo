@@ -23,8 +23,11 @@ class DateAgoIntegrationTest extends TestCase
             );
         }
         $base = rtrim($base, '/') . '/';
+        if (!defined('MODX_API_MODE')) {
+            define('MODX_API_MODE', true);
+        }
         require $base . 'config.core.php';
-        require MODX_CORE_PATH . 'model/modx/modx.class.php';
+        require $base . 'core/model/modx/modx.class.php';
         self::$modx = new \modX();
         self::$modx->initialize('mgr');
     }
