@@ -48,6 +48,9 @@ class DateAgoIntegrationTest extends TestCase
     private function setCulture($culture)
     {
         self::$modx->setOption('cultureKey', $culture);
+        /* In the mgr context modLexicon::load() keys off manager_language
+         * (a system setting on MODX 2, absent on MODX 3) - keep both in sync. */
+        self::$modx->setOption('manager_language', $culture);
         $lex = self::$modx->lexicon;
         if (is_object($lex)) {
             $ref = new \ReflectionObject($lex);
