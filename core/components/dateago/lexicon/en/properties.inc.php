@@ -11,3 +11,4 @@ $_lang['da_dateDay'] = 'Points to the need to replace "Today", "Yesterday", "Tom
 $_lang['da_dateNow'] = 'Number of seconds, during which event has status "Just now"';
 $_lang['da_dateMinutes'] = 'Number of minutes, during which event has status "... minutes ago"';
 $_lang['da_dateHours'] = 'Number of hours, during which event has status "... hours ago"';
+$_lang['da_current'] = 'Reference timestamp ("now") for relative calculations. Empty = current time.';

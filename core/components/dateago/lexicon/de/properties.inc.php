@@ -11,3 +11,4 @@ $_lang['da_dateDay'] = 'Dient dazu Angaben wie "Heute", "Gestern", "Morgen" zu e
 $_lang['da_dateNow'] = 'Anzahl Sekunden während Status "Gerade jetzt" angezeigt werden soll.';
 $_lang['da_dateMinutes'] = 'Anzahl Minuten während Status "vor ... Minuten" angezeigt werden soll.';
 $_lang['da_dateHours'] = 'Anzahl Stunden während Status "vor ... Stunden" angezeigt werden soll.';
+$_lang['da_current'] = 'Referenz-Zeitstempel ("Jetzt") für relative Berechnungen. Leer = aktuelle Zeit.';

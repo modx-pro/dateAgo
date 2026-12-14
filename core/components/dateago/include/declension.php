@@ -9,42 +9,64 @@
  *
  * @return string
  * */
-function declension($count, $forms, $lang = null) {
-	global $modx;
-	if (empty($lang)) {
-		$lang = $modx->getOption('cultureKey',null,'en');
-	}
-	$forms = $modx->fromJSON($forms);
+if (!function_exists('declension')) {
+    function declension($count, $forms, $lang = null) {
+        global $modx;
+        $count = (int)$count;
+        if (empty($lang)) {
+            $lang = 'en';
+            if (isset($modx) && is_object($modx)) {
+                if (!empty($modx->context) && is_object($modx->context) && method_exists($modx->context, 'getOption')) {
+                    $contextLang = $modx->context->getOption('cultureKey', null, null);
+                    if (!empty($contextLang)) {
+                        $lang = $contextLang;
+                    }
+                }
+                if ($lang === 'en' && method_exists($modx, 'getOption')) {
+                    $globalLang = $modx->getOption('cultureKey', null, null);
+                    if (!empty($globalLang)) {
+                        $lang = $globalLang;
+                    }
+                }
+            }
+        }
+        $forms = (isset($modx) && is_object($modx) && method_exists($modx, 'fromJSON'))
+            ? $modx->fromJSON($forms)
+            : null;
+        if (!is_array($forms) || $forms === array()) {
+            return isset($forms) && is_string($forms) ? $forms : '';
+        }
 
-	if ($lang == 'ru') {
-		$mod100 = $count % 100;
-		switch ($count % 10) {
-			case 1:
-				if ($mod100 == 11) {$text = $forms[2];}
-				else {$text = $forms[0];}
-				break;
-			case 2:
-			case 3:
-			case 4:
-				if (($mod100 > 10) && ($mod100 < 20)) {$text = $forms[2];}
-				else {$text = $forms[1];}
-				break;
-			case 5:
-			case 6:
-			case 7:
-			case 8:
-			case 9:
-			case 0:
-			default: $text = $forms[2];
-		}
-	}
-	else {
-		if ($count == 1) {
-			$text = $forms[0];
-		}
-		else {
-			$text = $forms[1];
-		}
-	}
-	return $text;
+        if ($lang == 'ru') {
+            $mod100 = $count % 100;
+            switch ($count % 10) {
+                case 1:
+                    if ($mod100 == 11) {$text = isset($forms[2]) ? $forms[2] : $forms[0];}
+                    else {$text = $forms[0];}
+                    break;
+                case 2:
+                case 3:
+                case 4:
+                    if (($mod100 > 10) && ($mod100 < 20)) {$text = isset($forms[2]) ? $forms[2] : $forms[1];}
+                    else {$text = isset($forms[1]) ? $forms[1] : $forms[0];}
+                    break;
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 0:
+                default: $text = isset($forms[2]) ? $forms[2] : $forms[0];
+            }
+        }
+        else {
+            if ($count == 1) {
+                $text = $forms[0];
+            }
+            else {
+                $text = isset($forms[1]) ? $forms[1] : $forms[0];
+            }
+        }
+        return $text;
+    }
 }
