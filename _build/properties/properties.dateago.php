@@ -38,14 +38,21 @@ $properties = array(
         'name' => 'dateMinutes',
         'desc' => 'da_dateMinutes',
         'type' => 'numberfield',
-        'value' => '59',
+        'value' => 59,
         'lexicon' => 'dateago:properties',
     ),
     array(
         'name' => 'dateHours',
         'desc' => 'da_dateHours',
         'type' => 'numberfield',
-        'value' => '10',
+        'value' => 10,
+        'lexicon' => 'dateago:properties',
+    ),
+    array(
+        'name' => 'current',
+        'desc' => 'da_current',
+        'type' => 'textfield',
+        'value' => '',
         'lexicon' => 'dateago:properties',
     ),
 

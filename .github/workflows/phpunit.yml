@@ -1,0 +1,90 @@
+name: Tests
+
+# Structure mirrors modx-pro/pdoTools3 .github/workflows/phpunit.yml
+# (lint / unit / integration / coverage), adapted to one package for
+# MODX 2.8 + 3.x on PHP 7.4-8.5: the integration job reuses the FetchIt-style
+# reusable workflows package.yml + integration.yml.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    name: PHP lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Lint sources
+        run: find . -name '*.php' -not -path './vendor/*' -not -path './.git/*' -exec php -l {} +
+
+  unit:
+    name: Unit
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: intl
+          coverage: none
+          tools: composer
+      - name: Install
+        run: composer install --no-interaction --prefer-dist
+      - name: Unit tests
+        run: composer test
+
+  package:
+    name: Package
+    uses: ./.github/workflows/package.yml
+
+  integration:
+    name: Integration
+    needs: package
+    uses: ./.github/workflows/integration.yml
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: pcov
+          tools: composer
+      - name: Install
+        run: composer install --no-interaction --prefer-dist
+      - name: Unit coverage
+        run: composer test:coverage
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-html
+          path: coverage/html

@@ -1,12 +1,12 @@
 <?php
 
 // define package
-define('PKG_NAME', 'dateAgo');
-define('PKG_NAME_LOWER', strtolower(PKG_NAME));
+const PKG_NAME = 'dateAgo';
+const PKG_NAME_LOWER = 'dateago';
 
-define('PKG_VERSION', '1.0.4');
-define('PKG_RELEASE', 'pl');
-define('PKG_AUTO_INSTALL', true);
+const PKG_VERSION = '1.1.0';
+const PKG_RELEASE = 'pl';
+const PKG_AUTO_INSTALL = false;
 
 // define paths
 if (isset($_SERVER['MODX_BASE_PATH'])) {
@@ -16,17 +16,17 @@ if (isset($_SERVER['MODX_BASE_PATH'])) {
 } else {
     define('MODX_BASE_PATH', dirname(dirname(dirname(dirname(__FILE__)))) . '/');
 }
-define('MODX_CORE_PATH', MODX_BASE_PATH . 'core/');
-define('MODX_MANAGER_PATH', MODX_BASE_PATH . 'manager/');
-define('MODX_CONNECTORS_PATH', MODX_BASE_PATH . 'connectors/');
-define('MODX_ASSETS_PATH', MODX_BASE_PATH . 'assets/');
+const MODX_CORE_PATH = MODX_BASE_PATH . 'core/';
+const MODX_MANAGER_PATH = MODX_BASE_PATH . 'manager/';
+const MODX_CONNECTORS_PATH = MODX_BASE_PATH . 'connectors/';
+const MODX_ASSETS_PATH = MODX_BASE_PATH . 'assets/';
 
 // define urls
-define('MODX_BASE_URL', '/');
-define('MODX_CORE_URL', MODX_BASE_URL . 'core/');
-define('MODX_MANAGER_URL', MODX_BASE_URL . 'manager/');
-define('MODX_CONNECTORS_URL', MODX_BASE_URL . 'connectors/');
-define('MODX_ASSETS_URL', MODX_BASE_URL . 'assets/');
+const MODX_BASE_URL = '/';
+const MODX_CORE_URL = MODX_BASE_URL . 'core/';
+const MODX_MANAGER_URL = MODX_BASE_URL . 'manager/';
+const MODX_CONNECTORS_URL = MODX_BASE_URL . 'connectors/';
+const MODX_ASSETS_URL = MODX_BASE_URL . 'assets/';
 
 // define build options
 //define('BUILD_MENU_UPDATE', false);
@@ -34,7 +34,7 @@ define('MODX_ASSETS_URL', MODX_BASE_URL . 'assets/');
 //define('BUILD_SETTING_UPDATE', false);
 //define('BUILD_CHUNK_UPDATE', false);
 
-define('BUILD_SNIPPET_UPDATE', true);
+const BUILD_SNIPPET_UPDATE = true;
 //define('BUILD_PLUGIN_UPDATE', true);
 //define('BUILD_EVENT_UPDATE', true);
 //define('BUILD_POLICY_UPDATE', true);
@@ -42,5 +42,5 @@ define('BUILD_SNIPPET_UPDATE', true);
 //define('BUILD_PERMISSION_UPDATE', true);
 
 //define('BUILD_CHUNK_STATIC', false);
-define('BUILD_SNIPPET_STATIC', false);
+const BUILD_SNIPPET_STATIC = false;
 //define('BUILD_PLUGIN_STATIC', false);

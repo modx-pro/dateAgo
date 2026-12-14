@@ -32,7 +32,6 @@ require_once $sources['build'] . '/includes/functions.php';
 
 $modx = new modX();
 $modx->initialize('mgr');
-echo '<pre>'; /* used for nice formatting of log messages */
 $modx->setLogLevel(modX::LOG_LEVEL_INFO);
 $modx->getService('error', 'error.modError');
 $modx->setLogTarget('ECHO');
@@ -58,10 +57,6 @@ $vehicle->resolve('file', array(
     'target' => "return MODX_CORE_PATH . 'components/';",
 ));
 $modx->log(modX::LOG_LEVEL_INFO, 'Adding file resolvers to category...');
-$vehicle->resolve('file', array(
-    'source' => $sources['source_core'],
-    'target' => "return MODX_CORE_PATH . 'components/';",
-));
 $builder->putVehicle($vehicle);
 unset($properties, $snippet, $vehicle);
 
@@ -94,7 +89,7 @@ if (defined('PKG_AUTO_INSTALL') && PKG_AUTO_INSTALL) {
         $package = $modx->newObject('transport.modTransportPackage');
         $package->set('signature', $signature);
         $package->fromArray(array(
-            'created' => date('Y-m-d h:i:s'),
+            'created' => date('Y-m-d H:i:s'),
             'updated' => null,
             'state' => 1,
             'workspace' => 1,
@@ -121,8 +116,4 @@ if (defined('PKG_AUTO_INSTALL') && PKG_AUTO_INSTALL) {
         $modx->runProcessor('system/clearcache');
     }
 }
-if (!empty($_GET['download'])) {
-    echo '<script>document.location.href = "/core/packages/' . $signature . '.transport.zip' . '";</script>';
-}
-
-$modx->log(modX::LOG_LEVEL_INFO, "\n<br />Package Built.<br />\nExecution time: {$totalTime}\n");
+$modx->log(modX::LOG_LEVEL_INFO, "\nPackage Built.\nExecution time: {$totalTime}\n");

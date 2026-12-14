@@ -5,7 +5,7 @@ $snippets = array();
 $tmp = array(
     'dateAgo' => array(
         'file' => 'dateago',
-        'description' => '',
+        'description' => 'Formats dates into relative human-readable form ("5 minutes ago", "Yesterday at 22:10").',
     ),
 );
 

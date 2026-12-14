@@ -1,0 +1,105 @@
+name: Integration
+
+# Installs the package built by package.yml on MODX 2 and MODX 3 (PHP 7.4 on
+# MODX 2.8, PHP 8.2-8.5 on MODX 3.2), runs the live integration tests and an
+# HTTP smoke check. Reused by phpunit.yml and release.yml.
+
+on:
+  workflow_call:
+
+env:
+  MODX_ROOT: /tmp/modx
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  modx:
+    name: MODX ${{ matrix.modx }} / PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - modx: 2.8.6-pl
+            php: '7.4'
+          - modx: 3.2.4-pl
+            php: '8.2'
+          - modx: 3.2.4-pl
+            php: '8.3'
+          - modx: 3.2.4-pl
+            php: '8.4'
+          - modx: 3.2.4-pl
+            php: '8.5'
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: modx
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, gd, mbstring, pdo_mysql, simplexml, zip, intl
+          coverage: none
+          tools: composer
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/modx-${{ matrix.modx }}.zip
+          key: modx-${{ matrix.modx }}
+
+      - name: Install MODX
+        env:
+          MODX_VERSION: ${{ matrix.modx }}
+          MODX_HTTP_HOST: 127.0.0.1:8080
+        run: |
+          _build/ci/modx-download.sh "$MODX_VERSION" "$MODX_ROOT" ~/modx-"$MODX_VERSION".zip
+          _build/ci/modx-setup.sh
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: _packages
+
+      - name: Install the package
+        env:
+          MODX_CORE_PATH: ${{ env.MODX_ROOT }}/core/
+        run: |
+          composer install --no-interaction --no-progress
+          php _build/ci/install.php _packages/*.transport.zip
+
+      - name: Integration tests
+        env:
+          MODX_TEST_BASE: ${{ env.MODX_ROOT }}/
+        run: composer test:integration
+
+      - name: HTTP smoke check
+        env:
+          MODX_CORE_PATH: ${{ env.MODX_ROOT }}/core/
+          BASE_URL: http://127.0.0.1:8080
+        run: _build/ci/smoke.sh
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: integration-modx-${{ matrix.modx }}-php${{ matrix.php }}
+          path: |
+            ${{ env.MODX_ROOT }}/server.log
+            ${{ env.MODX_ROOT }}/core/cache/logs/
+          if-no-files-found: ignore

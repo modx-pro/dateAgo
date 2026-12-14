@@ -1,8 +1,8 @@
 <?php
 function getSnippetContent($filename)
 {
-    $o = file_get_contents($filename);
-    $o = trim(str_replace(array('<?php', '?>'), '', $o));
+    $o = trim(file_get_contents($filename));
+    preg_match('#\<\?php(.*)#is', $o, $data);
 
-    return $o;
+    return rtrim(rtrim(trim($data[1]), '?>'));
 }
