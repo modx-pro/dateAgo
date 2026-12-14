@@ -38,7 +38,7 @@ composer test
 - [ ] Код парсится на PHP 7.4–8.5 и не использует синтаксис новее PHP 7.4
 - [ ] Код работает на MODX 2.8 и MODX 3.x (только общие API: lexicon, fromJSON, getOption)
 - [ ] Вывод для существующих валидных вызовов не изменился (golden-master тесты зелёные), либо изменение объяснено выше
-- [ ] Лексиконы обновлены во всех языках (en, ru, de, kz), если затронуты
+- [ ] Лексиконы обновлены во всех языках (en, ru, uk, de, fr, it, kz), если затронуты
 - [ ] Свойства в `_build/properties/properties.dateago.php` соответствуют runtime, если менялись параметры
 - [ ] Обновлён changelog (`core/components/dateago/docs/changelog.txt`, секция Unreleased) для значимых изменений
 

@@ -18,6 +18,9 @@ class StubModx
     /** @var string */
     public $corePath;
 
+    /** @var mixed */
+    public $context;
+
     /** @var array */
     private $langs = array();
 

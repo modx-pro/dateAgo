@@ -24,7 +24,7 @@ dateAgo is a single tiny MODX Revolution snippet that turns any date into a rela
 ## Why dateAgo
 
 - **One snippet, zero dependencies.** No classes to wire up, no assets, no settings — install the package and use `[[+publishedon:dateAgo]]`.
-- **Localized pluralization.** Minutes and hours inflect correctly in Russian (`1 минута`, `2 минуты`, `5 минут`), English, German and Kazakh, and month names in the fallback date are localized too.
+- **Localized pluralization.** Minutes, hours, days and weeks inflect correctly in Russian (`1 минута`, `2 минуты`, `5 минут`) and Ukrainian, plus English, German, French, Italian and Kazakh; month names in the fallback date are localized too.
 - **Predictable thresholds.** "Just now", minutes, hours and today/yesterday/tomorrow windows are plain numeric properties — tune them per call without editing code.
 - **Deterministic in tests and previews.** The `current` property pins the reference "now", so output for a given input is fully reproducible.
 - **Maintained for current stacks.** One package built on MODX 2.8.9 installs on MODX 2.8 and MODX 3.x; CI lints and unit-tests PHP 7.4–8.5 and integration-tests live installs on MODX 2.8.9/PHP 7.4 and MODX 3.2.4/PHP 8.2–8.5.
@@ -99,7 +99,16 @@ Examples with `current=1700000000` (2023-11-14 22:13:20 UTC):
 | `dateDay` | `day H:i` | Format for today/yesterday/tomorrow. The word `day` is replaced with the localized "Today at"/"Yesterday at"/"Tomorrow at". Empty disables. |
 | `dateMinutes` | `59` | Minutes window: values rounding below this render as "N minutes ago". `0` disables. |
 | `dateHours` | `10` | Hours window: values rounding below this render as "N hours ago". `0` disables. |
-| `current` | current time | Reference timestamp used as "now" for all calculations. Empty = real now. |
+| `dateDays` | `0` | Days window (opt-in): values rounding below this render as "N days ago". `0` disables. |
+| `dateWeeks` | `0` | Weeks window (opt-in): values rounding below this render as "N weeks ago". `0` disables. |
+| `future` | `0` | `1` renders future dates symmetrically ("in 5 minutes", "через 5 минут") using the same windows; `0` keeps the today/tomorrow behaviour. |
+| `timezone` | server TZ | IANA timezone (e.g. `Europe/Moscow`) for day boundaries and absolute formats. Empty/invalid = server timezone. |
+| `wrapTime` | `0` | `1` wraps the result in `<time datetime="…">` with an RFC3339 date. |
+| `intl` | `0` | `1` takes month names from `IntlDateFormatter` by `cultureKey` when ext-intl is available, falling back to lexicon months. |
+| `onInvalid` | *(empty)* | `input` returns the original input unchanged for unparseable dates; anything else renders an empty string. |
+| `current` | current time | Reference timestamp used as "now" for all calculations (a Unix timestamp or a `strtotime()` string). Empty = real now. |
+
+Property names also work in snake_case (`date_format`, `date_now`, `date_day`, `date_minutes`, `date_hours`, `date_days`, `date_weeks`); the camelCase name wins if both are given.
 
 ## How it works
 
@@ -108,8 +117,11 @@ For a parsed input timestamp and `delta = current - input`:
 1. `delta < dateNow` (and `delta > 0`) → "Just now".
 2. `round(delta / 60) < dateMinutes` → "N minutes ago" with localized pluralization (below a minute: "Less than a minute ago").
 3. `round(delta / 3600) < dateHours` → "N hours ago" (below an hour: "Less than an hour ago").
-4. Same, previous or next calendar day relative to `current` → the `dateDay` format with `day` replaced by "Today at"/"Yesterday at"/"Tomorrow at".
-5. Otherwise → `dateFormat` with the localized month name.
+4. With `dateDays`/`dateWeeks` enabled: below those windows → "N days/weeks ago".
+5. Same, previous or next calendar day relative to `current` → the `dateDay` format with `day` replaced by "Today at"/"Yesterday at"/"Tomorrow at".
+6. Otherwise → `dateFormat` with the localized month name.
+
+Day boundaries and absolute formats follow the `timezone` property when set. With `future=1`, negative deltas run through the same windows and render symmetric phrases ("in 5 minutes") before the today/tomorrow step.
 
 Notes:
 
@@ -125,7 +137,7 @@ _build/                 transport package build (MODX 2.8 + 3.x)
 core/components/dateago/
     elements/snippets/  snippet.dateago.php — the whole runtime
     include/            declension.php — localized pluralization helper
-    lexicon/            en / ru / de / kz
+    lexicon/            en / ru / uk / de / fr / it / kz
     docs/               license.txt, readme.txt, changelog.txt
 .github/workflows/      phpunit.yml (lint/unit/integration/coverage), package.yml, integration.yml, release.yml
 tests/                  unit tests on a stub MODX + live integration tests

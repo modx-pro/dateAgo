@@ -9,6 +9,28 @@ PHP 7.4-8.5).
 
 ## [Unreleased]
 
+### Added
+
+- Optional `dateDays`/`dateWeeks` windows (default `0` = disabled) rendering
+  "N days/weeks ago" with localized pluralization before the full-date fallback.
+- Optional symmetric future phrases (`future=1`, default off): "in 5 minutes",
+  "через 5 минут", "in 1 hour", "tra 5 minuti" and so on, using the same
+  Now/Minutes/Hours/Days/Weeks windows.
+- Optional `timezone` property (IANA name): day boundaries (today/yesterday/
+  tomorrow) and absolute formats follow the given timezone; invalid values fall
+  back to the server timezone.
+- Optional `wrapTime=1`: the label is wrapped in
+  `<time datetime="2026-...">` with an RFC3339 machine-readable date.
+- Optional `intl=1`: month names come from `IntlDateFormatter` by `cultureKey`
+  when ext-intl is available, falling back to the lexicon `da_months` arrays.
+- Ukrainian, French and Italian lexicons (full key set incl. days/weeks/future
+  forms; Ukrainian uses the three-form pluralization like Russian).
+- snake_case aliases for snippet properties (`date_format`, `date_now`,
+  `date_day`, `date_minutes`, `date_hours`, `date_days`, `date_weeks`).
+- `current` also accepts a `strtotime()`-parseable date string.
+- `onInvalid=input` returns the original input unchanged for unparseable dates
+  (default behaviour unchanged: empty string).
+
 ## [1.1.0] - 2026-12-15
 
 ### Fixed

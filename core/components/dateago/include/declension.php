@@ -40,7 +40,7 @@ if (!function_exists('declension')) {
             return isset($forms) && is_string($forms) ? $forms : '';
         }
 
-        if ($lang == 'ru') {
+        if ($lang == 'ru' || $lang == 'uk') {
             $mod100 = $count % 100;
             switch ($count % 10) {
                 case 1:

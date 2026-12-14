@@ -12,3 +12,10 @@ $_lang['da_dateNow'] = 'Anzahl Sekunden während Status "Gerade jetzt" angezeigt
 $_lang['da_dateMinutes'] = 'Anzahl Minuten während Status "vor ... Minuten" angezeigt werden soll.';
 $_lang['da_dateHours'] = 'Anzahl Stunden während Status "vor ... Stunden" angezeigt werden soll.';
 $_lang['da_current'] = 'Referenz-Zeitstempel ("Jetzt") für relative Berechnungen. Leer = aktuelle Zeit.';
+$_lang['da_dateDays'] = 'Anzahl Tage, während Status "vor ... Tagen" angezeigt werden soll. 0 = deaktiviert.';
+$_lang['da_dateWeeks'] = 'Anzahl Wochen, während Status "vor ... Wochen" angezeigt werden soll. 0 = deaktiviert.';
+$_lang['da_future'] = 'Zukünftige Daten symmetrisch anzeigen ("in 5 Minuten") statt nur Heute/Morgen. 1 = aktiviert.';
+$_lang['da_timezone'] = 'IANA-Zeitzone für Tagesgrenzen und absolute Formate (z.B. Europe/Moscow). Leer = Server-Zeitzone.';
+$_lang['da_wrapTime'] = 'Ergebnis in <time datetime="..."> einbetten. 1 = aktiviert.';
+$_lang['da_intl'] = 'Monatsnamen aus IntlDateFormatter nach cultureKey (ext-intl), sonst da_months. 1 = aktiviert.';
+$_lang['da_onInvalid'] = 'Verhalten bei nicht erkennbarem Datum: empty (Standard) oder input (Eingabe unverändert zurückgeben).';

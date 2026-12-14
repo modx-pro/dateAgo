@@ -24,7 +24,7 @@ MODX 3 tree and render `[[+publishedon:dateAgo]]`) run in CI.
 - Fill in the pull request template and link the issue (`Closes #…`).
 - For user-visible changes, add an entry under `## [Unreleased]` in
   `core/components/dateago/docs/changelog.txt`.
-- Lexicon changes go to all shipped languages (en, ru, de, kz).
+- Lexicon changes go to all shipped languages (en, ru, uk, de, fr, it, kz).
 - Snippet parameter changes must keep
   `_build/properties/properties.dateago.php` in sync with the runtime
   defaults.

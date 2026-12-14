@@ -253,6 +253,136 @@ class DateAgoSnippetTest extends TestCase
         $this->assertSame('', declension(5, 'not-json', 'ru'));
     }
 
+    /* --- Enhancement tests (1.2.0), opt-in flags keep 1.1.0 output by default --- */
+
+    public function testDaysOptIn()
+    {
+        // #23: dateDays window renders "N days ago" instead of the full date.
+        $props = $this->baseProps(array('dateDays' => 7));
+        $this->assertSame('3 days ago', $this->runSnippet(self::NOW - 3 * 86400, $props));
+        $this->assertSame('1 day ago', $this->runSnippet(self::NOW - 30 * 3600, $props));
+        $this->assertSame('Less than a day ago', $this->runSnippet(self::NOW - 11 * 3600, $props));
+
+        $this->modx->setCulture('ru');
+        $this->assertSame('1 день назад', $this->runSnippet(self::NOW - 86400, $props));
+        $this->assertSame('2 дня назад', $this->runSnippet(self::NOW - 2 * 86400, $props));
+        $this->assertSame('5 дней назад', $this->runSnippet(self::NOW - 5 * 86400, $props));
+    }
+
+    public function testWeeksOptIn()
+    {
+        // #23: dateWeeks window renders "N weeks ago".
+        $props = $this->baseProps(array('dateWeeks' => 4));
+        $this->assertSame('2 weeks ago', $this->runSnippet(self::NOW - 14 * 86400, $props));
+        $this->assertSame('Less than a week ago', $this->runSnippet(self::NOW - 3 * 86400, $props));
+    }
+
+    public function testFuturePhrasesOptIn()
+    {
+        // #24: future=1 renders symmetric phrases; default (0) keeps 1.1.0 output.
+        $props = $this->baseProps(array('future' => 1));
+        $this->assertSame('in 5 minutes', $this->runSnippet(self::NOW + 300, $props));
+        $this->assertSame('in 1 hour', $this->runSnippet(self::NOW + 3600, $props));
+
+        $this->modx->setCulture('ru');
+        $this->assertSame('через 2 минуты', $this->runSnippet(self::NOW + 120, $props));
+        $this->assertSame('через 5 минут', $this->runSnippet(self::NOW + 300, $props));
+    }
+
+    public function testTimezone()
+    {
+        // #25: absolute formats and day boundaries follow the given timezone.
+        $props = $this->baseProps(array('timezone' => 'America/New_York'));
+        // 2023-10-05 22:13 UTC is 18:13 EDT (UTC-4, DST still active).
+        $this->assertSame('05 october 2023, 18:13', $this->runSnippet(self::NOW - 40 * 86400, $props));
+
+        $props['timezone'] = 'Foo/Bar';
+        $this->assertSame('05 october 2023, 22:13', $this->runSnippet(self::NOW - 40 * 86400, $props));
+    }
+
+    public function testWrapTime()
+    {
+        // #26: wrapTime=1 wraps the label in <time datetime="RFC3339">.
+        $props = $this->baseProps(array('wrapTime' => 1));
+        $this->assertSame(
+            '<time datetime="2023-11-14T22:08:20+00:00">5 minutes ago</time>',
+            $this->runSnippet(self::NOW - 300, $props)
+        );
+    }
+
+    public function testIntlMonths()
+    {
+        // #27: intl=1 takes month names from IntlDateFormatter when available.
+        if (!class_exists('IntlDateFormatter')) {
+            $this->markTestSkipped('ext-intl is not available');
+        }
+        $this->modx->setCulture('ru');
+        $props = $this->baseProps(array('intl' => 1));
+        $this->assertSame('05 октября 2023, 22:13', $this->runSnippet(self::NOW - 40 * 86400, $props));
+    }
+
+    public function testSnakeCaseAliases()
+    {
+        // #29: snake_case aliases work; explicit camelCase wins over the alias.
+        $this->assertSame('Just now', $this->runSnippet(self::NOW - 300, array(
+            'current' => self::NOW, 'date_now' => 3600,
+        )));
+        $this->assertSame('5 minutes ago', $this->runSnippet(self::NOW - 300, array(
+            'current' => self::NOW, 'dateNow' => 10, 'date_now' => 3600,
+        )));
+    }
+
+    public function testCurrentAsStringDate()
+    {
+        // #30: current accepts a strtotime()-parseable string.
+        $this->assertSame('5 minutes ago', $this->runSnippet(self::NOW - 300, array(
+            'current' => '2023-11-14 22:13:20',
+        )));
+    }
+
+    public function testOnInvalidInput()
+    {
+        // #31: onInvalid=input returns the raw input for unparseable dates.
+        $this->assertSame('hello', $this->runSnippet('hello', $this->baseProps(array('onInvalid' => 'input'))));
+        $this->assertSame('', $this->runSnippet('hello', $this->baseProps()));
+    }
+
+    public function testUkrainianFrenchItalian()
+    {
+        // #18: new lexicons render relative phrases and localized months.
+        $this->modx->setCulture('uk');
+        $this->assertSame('5 хвилин тому', $this->runSnippet(self::NOW - 300, $this->baseProps()));
+        $this->assertSame('05 жовтня 2023, 22:13', $this->runSnippet(self::NOW - 40 * 86400, $this->baseProps()));
+
+        $this->modx->setCulture('fr');
+        $this->assertSame('il y a 5 minutes', $this->runSnippet(self::NOW - 300, $this->baseProps()));
+
+        $this->modx->setCulture('it');
+        $this->assertSame('5 minuti fa', $this->runSnippet(self::NOW - 300, $this->baseProps()));
+    }
+
+    public function testDeclensionUkAndContextCulture()
+    {
+        // #18/#28: uk uses the three-form Slavic declension; context culture
+        // is the fallback when the global cultureKey stays at the default.
+        $ukForms = '["1 хвилина","2 хвилини","5 хвилин"]';
+        $this->assertSame('1 хвилина', declension(1, $ukForms, 'uk'));
+        $this->assertSame('2 хвилини', declension(2, $ukForms, 'uk'));
+        $this->assertSame('5 хвилин', declension(5, $ukForms, 'uk'));
+
+        $this->modx->context = new class {
+            public function getOption($key, $options = null, $default = null)
+            {
+                return 'uk';
+            }
+        };
+        try {
+            $this->assertSame('5 хвилин', declension(5, $ukForms));
+        } finally {
+            $this->modx->context = null;
+        }
+    }
+
     public function testDeclensionWithoutGlobalModx()
     {
         // API/CLI embedding: no global $modx - json_decode fallback must work.

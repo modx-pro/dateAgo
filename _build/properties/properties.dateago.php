@@ -55,6 +55,55 @@ $properties = array(
         'value' => '',
         'lexicon' => 'dateago:properties',
     ),
+    array(
+        'name' => 'dateDays',
+        'desc' => 'da_dateDays',
+        'type' => 'numberfield',
+        'value' => 0,
+        'lexicon' => 'dateago:properties',
+    ),
+    array(
+        'name' => 'dateWeeks',
+        'desc' => 'da_dateWeeks',
+        'type' => 'numberfield',
+        'value' => 0,
+        'lexicon' => 'dateago:properties',
+    ),
+    array(
+        'name' => 'future',
+        'desc' => 'da_future',
+        'type' => 'numberfield',
+        'value' => 0,
+        'lexicon' => 'dateago:properties',
+    ),
+    array(
+        'name' => 'timezone',
+        'desc' => 'da_timezone',
+        'type' => 'textfield',
+        'value' => '',
+        'lexicon' => 'dateago:properties',
+    ),
+    array(
+        'name' => 'wrapTime',
+        'desc' => 'da_wrapTime',
+        'type' => 'numberfield',
+        'value' => 0,
+        'lexicon' => 'dateago:properties',
+    ),
+    array(
+        'name' => 'intl',
+        'desc' => 'da_intl',
+        'type' => 'numberfield',
+        'value' => 0,
+        'lexicon' => 'dateago:properties',
+    ),
+    array(
+        'name' => 'onInvalid',
+        'desc' => 'da_onInvalid',
+        'type' => 'textfield',
+        'value' => '',
+        'lexicon' => 'dateago:properties',
+    ),
 
 );
 
