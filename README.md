@@ -15,6 +15,7 @@ dateAgo is a single tiny MODX Revolution snippet that turns any date into a rela
 - [Installation](#installation)
 - [Quick start](#quick-start)
 - [Parameters](#parameters)
+- [Placeholder cheat sheet](#placeholder-cheat-sheet)
 - [How it works](#how-it-works)
 - [Repository structure](#repository-structure)
 - [Development and tests](#development-and-tests)
@@ -109,6 +110,25 @@ Examples with `current=1700000000` (2023-11-14 22:13:20 UTC):
 | `current` | current time | Reference timestamp used as "now" for all calculations (a Unix timestamp or a `strtotime()` string). Empty = real now. |
 
 Property names also work in snake_case (`date_format`, `date_now`, `date_day`, `date_minutes`, `date_hours`, `date_days`, `date_weeks`); the camelCase name wins if both are given.
+
+## Placeholder cheat sheet
+
+dateAgo formats use the same PHP `date()` codes as MODX's built-in `date` output filter, with two differences: `F` is replaced by the **localized** month name, and the relative labels (just now / minutes / hours / today…) have no built-in equivalent.
+
+| Goal | MODX built-in | dateAgo |
+|---|---|---|
+| Absolute date | `[[+publishedon:date=`d.m.Y, H:i`]]` | same via `&dateFormat=`d.m.Y, H:i`` |
+| Localized month name | — (`F` gives English) | `F` → `da_months` lexicon or `intl=1` |
+| "5 minutes ago" | — | `[[+publishedon:dateAgo]]` |
+| "Yesterday at 22:13" | — | `dateDay` with the `day` placeholder: `&dateDay=`day H:i`` |
+| Tune "just now" window | — | `&dateNow=`60`` (seconds) |
+| Tune minutes/hours windows | — | `&dateMinutes=`, `&dateHours=` |
+| Opt-in days/weeks labels | — | `&dateDays=`, `&dateWeeks=` |
+| Pin "now" (tests/preview) | — | `&current=`1700000000`` |
+| Display timezone | server TZ | `&timezone=`Europe/Moscow`` |
+| Machine-readable `<time>` | — | `&wrapTime=`1`` |
+
+Most-used `date()` codes in `dateFormat`/`dateDay`: `d` (01–31), `j` (1–31), `F` (localized full month), `m` (01–12), `Y` (2026), `H` (00–23), `i` (minutes), `s` (seconds). Escape a literal letter with a backslash as usual (`\F` prints an "F"). Note: only `F` is localized — `M` still prints the English short month from `date()`.
 
 ## How it works
 
