@@ -28,7 +28,7 @@ class StubModx
     {
         $this->culture = $culture;
         $this->corePath = dirname(__DIR__, 2) . '/core/';
-        $this->lexicon = new FakeLexicon();
+        $this->lexicon = new FakeLexicon($this);
     }
 
     public function setCulture($culture)
@@ -55,8 +55,13 @@ class StubModx
 
     public function lexicon($key, $placeholders = array())
     {
-        $lang = $this->loadLang($this->culture);
-        if (!isset($lang[$key]) && $this->culture !== 'en') {
+        return $this->lexiconIn($key, $placeholders, $this->culture);
+    }
+
+    public function lexiconIn($key, $placeholders, $culture)
+    {
+        $lang = $this->loadLang($culture);
+        if (!isset($lang[$key]) && $culture !== 'en') {
             $lang = $this->loadLang('en');
         }
         $value = isset($lang[$key]) ? $lang[$key] : $key;
@@ -84,8 +89,26 @@ class StubModx
 
 class FakeLexicon
 {
+    /** @var StubModx */
+    private $owner;
+
+    public function __construct($owner = null)
+    {
+        $this->owner = $owner;
+    }
+
     public function load($topic)
     {
         return true;
+    }
+
+    /* Mirrors modLexicon::process($key, $params, $language) on MODX 2/3. */
+    public function process($key, $params = array(), $language = '')
+    {
+        if (!$this->owner) {
+            return $key;
+        }
+
+        return $this->owner->lexiconIn($key, $params, $language !== '' ? $language : $this->owner->culture);
     }
 }

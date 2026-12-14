@@ -29,12 +29,8 @@ $modx->setLogTarget('ECHO');
 function modx_class($name)
 {
     $modern = [
-        'modChunk' => 'MODX\Revolution\modChunk',
-        'modPlugin' => 'MODX\Revolution\modPlugin',
-        'modPluginEvent' => 'MODX\Revolution\modPluginEvent',
         'modResource' => 'MODX\Revolution\modResource',
         'modSnippet' => 'MODX\Revolution\modSnippet',
-        'modSystemSetting' => 'MODX\Revolution\modSystemSetting',
         'modTransportPackage' => 'MODX\Revolution\Transport\modTransportPackage',
     ];
     $legacy = [

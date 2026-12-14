@@ -100,16 +100,16 @@ class DateAgoIntegrationTest extends TestCase
         }
     }
 
-    public function testOutputFilterChain()
+    /* Rendering over HTTP (including output-filter style calls in templates)
+     * is covered by _build/ci/smoke.sh; here we assert snippet execution. */
+    public function testRunSnippetHourInput()
     {
         $now = 1700000000;
         $this->setCulture('en');
-        $modx = self::$modx;
-        $resource = $modx->newObject(class_exists('MODX\\Revolution\\modX') ? 'MODX\\Revolution\\modResource' : 'modResource');
-        $spec = array('input' => (string)($now - 3600), 'current' => (string)$now);
-        // The output filter path: placeholder value goes through the snippet.
-        $out = $modx->runSnippet('dateAgo', $spec);
+        $out = self::$modx->runSnippet('dateAgo', array(
+            'input' => (string)($now - 3600),
+            'current' => (string)$now,
+        ));
         $this->assertSame('1 hour ago', $out);
-        unset($resource);
     }
 }

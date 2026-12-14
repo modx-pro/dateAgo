@@ -22,3 +22,7 @@ $_lang['da_minutes_future'] = '["tra [[+minutes]] minuto","tra [[+minutes]] minu
 $_lang['da_hours_future'] = '["tra [[+hours]] ora","tra [[+hours]] ore","tra [[+hours]] ore"]';
 $_lang['da_days_future'] = '["tra [[+days]] giorno","tra [[+days]] giorni","tra [[+days]] giorni"]';
 $_lang['da_weeks_future'] = '["tra [[+weeks]] settimana","tra [[+weeks]] settimane","tra [[+weeks]] settimane"]';
+$_lang['da_minutes_less_future'] = 'tra meno di un minuto';
+$_lang['da_hours_less_future'] = 'tra meno di un’ora';
+$_lang['da_days_less_future'] = 'tra meno di un giorno';
+$_lang['da_weeks_less_future'] = 'tra meno di una settimana';

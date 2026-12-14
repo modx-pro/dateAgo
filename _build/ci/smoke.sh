@@ -17,8 +17,12 @@ case "$id" in
 esac
 
 server_log="$root/server.log"
+# Bind exactly where BASE_URL points (host:port), not a hardcoded port.
+hostport="${base#http://}"
+hostport="${hostport#https://}"
+hostport="${hostport%%/*}"
 php -d request_order=GPC -d opcache.revalidate_freq=0 \
-    -S 127.0.0.1:8080 -t "$root" > "$server_log" 2>&1 &
+    -S "$hostport" -t "$root" > "$server_log" 2>&1 &
 server_pid=$!
 trap 'kill "$server_pid" 2>/dev/null || true' EXIT
 

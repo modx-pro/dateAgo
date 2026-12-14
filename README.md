@@ -111,6 +111,8 @@ Examples with `current=1700000000` (2023-11-14 22:13:20 UTC):
 
 Property names also work in snake_case (`date_format`, `date_now`, `date_day`, `date_minutes`, `date_hours`, `date_days`, `date_weeks`); the camelCase name wins if both are given.
 
+> **Escaping note:** `onInvalid=input` returns the raw input unescaped — use it only with trusted input. `wrapTime` wraps snippet-generated text (lexicon + formatted date), which is trusted by construction.
+
 ## Placeholder cheat sheet
 
 dateAgo formats use the same PHP `date()` codes as MODX's built-in `date` output filter, with two differences: `F` is replaced by the **localized** month name, and the relative labels (just now / minutes / hours / today…) have no built-in equivalent.

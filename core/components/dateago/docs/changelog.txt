@@ -9,6 +9,24 @@ PHP 7.4-8.5).
 
 ## [Unreleased]
 
+### Fixed
+
+- `intl=1` no longer throws `ValueError` for locales ICU rejects (e.g. `kz`):
+  invalid locales fall back to lexicon month names as documented.
+- `declension()` normalizes regional locales (`ru-RU` -> `ru`, `uk_UA` -> `uk`)
+  and tolerates sparse/broken form arrays without warnings or null returns.
+- Snippet-level culture resolution (#28): the context `cultureKey` is honoured
+  first (lexicon loading, `declension()`, intl), then the global `cultureKey`.
+- Future dates with `future=1` now have symmetric less-than phrases
+  ("in less than a minute/a day/a week") instead of falling back to "Just now"
+  or the today/tomorrow branch.
+- PHP warnings on edge inputs fixed: snippet run without `$input`, array-typed
+  `dateFormat`/`dateDay` properties, and negative/float timestamp strings
+  (now parsed as numeric timestamps instead of `strtotime()` relatives).
+- Internal refactor: past/future windows driven by one units table; behaviour
+  unchanged (golden-master green). Build/test hygiene: guarded snippet-content
+  extraction, smoke script binds the `BASE_URL` port, dead code removed.
+
 ## [1.2.0] - 2026-12-15
 
 ### Added

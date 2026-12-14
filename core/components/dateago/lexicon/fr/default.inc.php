@@ -22,3 +22,7 @@ $_lang['da_minutes_future'] = '["dans [[+minutes]] minute","dans [[+minutes]] mi
 $_lang['da_hours_future'] = '["dans [[+hours]] heure","dans [[+hours]] heures","dans [[+hours]] heures"]';
 $_lang['da_days_future'] = '["dans [[+days]] jour","dans [[+days]] jours","dans [[+days]] jours"]';
 $_lang['da_weeks_future'] = '["dans [[+weeks]] semaine","dans [[+weeks]] semaines","dans [[+weeks]] semaines"]';
+$_lang['da_minutes_less_future'] = 'dans moins d’une minute';
+$_lang['da_hours_less_future'] = 'dans moins d’une heure';
+$_lang['da_days_less_future'] = 'dans moins d’un jour';
+$_lang['da_weeks_less_future'] = 'dans moins d’une semaine';

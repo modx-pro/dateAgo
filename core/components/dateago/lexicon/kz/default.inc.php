@@ -22,3 +22,7 @@ $_lang['da_minutes_future'] = '["[[+minutes]] минуттан кейін","[[+m
 $_lang['da_hours_future'] = '["[[+hours]] сағаттан кейін","[[+hours]] сағаттан кейін","[[+hours]] сағаттан кейін"]';
 $_lang['da_days_future'] = '["[[+days]] күннен кейін","[[+days]] күннен кейін","[[+days]] күннен кейін"]';
 $_lang['da_weeks_future'] = '["[[+weeks]] аптадан кейін","[[+weeks]] аптадан кейін","[[+weeks]] аптадан кейін"]';
+$_lang['da_minutes_less_future'] = 'бір минутқа жетпей';
+$_lang['da_hours_less_future'] = 'бір сағатқа жетпей';
+$_lang['da_days_less_future'] = 'бір күнге жетпей';
+$_lang['da_weeks_less_future'] = 'бір аптаға жетпей';

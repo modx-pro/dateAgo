@@ -383,6 +383,172 @@ class DateAgoSnippetTest extends TestCase
         }
     }
 
+    /* --- Regression tests for review findings (#40-#47) --- */
+
+    public function testIntlInvalidLocaleFallsBackToLexicon()
+    {
+        // #40: kz is not a valid ICU locale; intl must fall back, not throw.
+        if (!class_exists('IntlDateFormatter')) {
+            $this->markTestSkipped('ext-intl is not available');
+        }
+        $this->modx->setCulture('kz');
+        $props = $this->baseProps(array('intl' => 1));
+        $this->assertSame('05 қазан 2023, 22:13', $this->runSnippet(self::NOW - 40 * 86400, $props));
+    }
+
+    public function testDeclensionRegionalLocalesAndSparseForms()
+    {
+        // #41: ru-RU/uk_UA normalize to ru/uk; sparse forms never warn or null.
+        $ruForms = '["1 минута","2 минуты","5 минут"]';
+        $this->assertSame('5 минут', declension(5, $ruForms, 'ru-RU'));
+        $this->assertSame('1 минута', declension(1, $ruForms, 'ru_RU'));
+        $ukForms = '["1 хвилина","2 хвилини","5 хвилин"]';
+        $this->assertSame('5 хвилин', declension(5, $ukForms, 'uk_UA'));
+
+        $this->assertSame('b', declension(1, '{"1":"b"}', 'en'));
+        $this->assertSame('b', declension(2, '{"1":"b"}', 'en'));
+    }
+
+    public function testSnippetUsesContextCulture()
+    {
+        // #42: context culture wins at snippet level (lexicon + declension).
+        $this->modx->setCulture('en');
+        $this->modx->context = new class {
+            public function getOption($key, $options = null, $default = null)
+            {
+                return 'uk';
+            }
+        };
+        try {
+            $this->assertSame('5 хвилин тому', $this->runSnippet(self::NOW - 300, $this->baseProps()));
+        } finally {
+            $this->modx->context = null;
+        }
+    }
+
+    public function testFutureLessThanPhrases()
+    {
+        // #43: symmetric less-than phrases for future minutes/hours/days/weeks.
+        $props = $this->baseProps(array('future' => 1));
+        $this->assertSame('in less than a minute', $this->runSnippet(self::NOW + 20, $props));
+        $this->assertSame('in less than a day', $this->runSnippet(self::NOW + 11 * 3600, $this->baseProps(array('future' => 1, 'dateDays' => 7))));
+        $this->assertSame('in less than a week', $this->runSnippet(self::NOW + 3 * 86400, $this->baseProps(array('future' => 1, 'dateWeeks' => 4))));
+
+        $this->modx->setCulture('ru');
+        $this->assertSame('меньше чем через минуту', $this->runSnippet(self::NOW + 20, $props));
+    }
+
+    public function testFutureTomorrowAndDays()
+    {
+        // #24/#45: future tomorrow (dateDay) and future days phrase.
+        $this->assertSame('Tomorrow at 22:13', $this->runSnippet(self::NOW + 86400, $this->baseProps(array('future' => 1))));
+        $this->assertSame('in 3 days', $this->runSnippet(self::NOW + 3 * 86400, $this->baseProps(array('future' => 1, 'dateDays' => 7))));
+    }
+
+    public function testMissingInputVariableDoesNotWarn()
+    {
+        // #44: no $input in scope (direct include outside MODX) — no warning.
+        $modx = $this->modx;
+        $scriptProperties = $this->baseProps();
+        $options = '';
+        $snippet = dirname(__DIR__, 2) . '/core/components/dateago/elements/snippets/snippet.dateago.php';
+        $out = include $snippet;
+        $this->assertSame('', $out);
+    }
+
+    public function testArrayTypedPropertiesFallBackToDefaults()
+    {
+        // #44: array properties from &options JSON must not warn or garbage.
+        $props = $this->baseProps(array('dateFormat' => array('x'), 'dateDay' => array('y')));
+        $this->assertSame('11 november 2023, 22:13', $this->runSnippet(self::NOW - 3 * 86400, $props));
+    }
+
+    public function testNegativeAndFloatTimestamps()
+    {
+        // #44: numeric strings are timestamps (negative/float truncated sanely).
+        $this->assertSame('Today at 23:55', $this->runSnippet('-300', array(
+            'dateFormat' => 'd F Y, H:i', 'dateNow' => 10, 'dateDay' => 'day H:i',
+            'dateMinutes' => 59, 'dateHours' => 10, 'current' => '1969-12-31 23:55:00',
+        )));
+        $this->assertSame('Today at 22:13', $this->runSnippet('1700000000.5', $this->baseProps()));
+    }
+
+    public function testSnakeCaseAliasesEach()
+    {
+        // #29/#45: every documented alias works.
+        $now = self::NOW;
+        $this->assertSame('2023-10-05', $this->runSnippet($now - 40 * 86400, array('current' => $now, 'date_format' => 'Y-m-d')));
+        $this->assertSame('Yesterday at', $this->runSnippet($now - 86400, array('current' => $now, 'date_day' => 'day')));
+        $this->assertSame('60 minutes ago', $this->runSnippet($now - 3600, array('current' => $now, 'date_minutes' => 120)));
+        $this->assertSame('30 hours ago', $this->runSnippet($now - 30 * 3600, array('current' => $now, 'date_hours' => 48)));
+        $this->assertSame('3 days ago', $this->runSnippet($now - 3 * 86400, array('current' => $now, 'date_days' => 7)));
+        $this->assertSame('2 weeks ago', $this->runSnippet($now - 14 * 86400, array('current' => $now, 'date_weeks' => 4)));
+    }
+
+    public function testWeeksRussianAndSingular()
+    {
+        // #23/#45: ru weeks 1/2/5 and en singular week.
+        $props = $this->baseProps(array('dateWeeks' => 9));
+        $this->assertSame('1 week ago', $this->runSnippet(self::NOW - 7 * 86400, $props));
+
+        $this->modx->setCulture('ru');
+        $this->assertSame('1 неделя назад', $this->runSnippet(self::NOW - 7 * 86400, $props));
+        $this->assertSame('2 недели назад', $this->runSnippet(self::NOW - 14 * 86400, $props));
+        $this->assertSame('5 недель назад', $this->runSnippet(self::NOW - 35 * 86400, $props));
+    }
+
+    public function testUnparseableCurrentFallsBackToNow()
+    {
+        // #30/#45: invalid current string is ignored (real now used).
+        $this->assertSame(
+            '14 november 2023, 22:08',
+            $this->runSnippet(self::NOW - 300, array('current' => 'not-a-date'))
+        );
+    }
+
+    public function testWrapTimeOnDayAndFullDatePaths()
+    {
+        // #26/#45: wrapTime applies to dateDay and full-date results too.
+        $props = $this->baseProps(array('wrapTime' => 1));
+        $this->assertSame(
+            '<time datetime="2023-11-13T22:13:20+00:00">Yesterday at 22:13</time>',
+            $this->runSnippet(self::NOW - 86400, $props)
+        );
+        $this->assertSame(
+            '<time datetime="2023-10-05T22:13:20+00:00">05 october 2023, 22:13</time>',
+            $this->runSnippet(self::NOW - 40 * 86400, $props)
+        );
+    }
+
+    public function testLexiconParityAcrossLanguages()
+    {
+        // #45: all seven languages ship identical key sets with valid JSON.
+        $langs = array('en', 'ru', 'uk', 'de', 'fr', 'it', 'kz');
+        foreach (array('default', 'properties') as $kind) {
+            $reference = null;
+            foreach ($langs as $lang) {
+                $_lang = array();
+                include dirname(__DIR__, 2) . '/core/components/dateago/lexicon/' . $lang . '/' . $kind . '.inc.php';
+                $keys = array_keys($_lang);
+                sort($keys);
+                if ($reference === null) {
+                    $reference = $keys;
+                }
+                $this->assertSame($reference, $keys, $kind . ' keys differ for ' . $lang);
+
+                if ($kind === 'default') {
+                    $months = json_decode($_lang['da_months'], true);
+                    $this->assertCount(12, $months, 'da_months broken for ' . $lang);
+                    foreach (array('da_minutes', 'da_hours', 'da_days', 'da_weeks',
+                                   'da_minutes_future', 'da_hours_future', 'da_days_future', 'da_weeks_future') as $key) {
+                        $forms = json_decode($_lang[$key], true);
+                        $this->assertCount(3, $forms, $key . ' must have 3 forms for ' . $lang);
+                    }
+                }
+            }
+        }
+    }
+
     public function testDeclensionWithoutGlobalModx()
     {
         // API/CLI embedding: no global $modx - json_decode fallback must work.

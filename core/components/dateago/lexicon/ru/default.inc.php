@@ -22,3 +22,7 @@ $_lang['da_minutes_future'] = '["через [[+minutes]] минуту","чере
 $_lang['da_hours_future'] = '["через [[+hours]] час","через [[+hours]] часа","через [[+hours]] часов"]';
 $_lang['da_days_future'] = '["через [[+days]] день","через [[+days]] дня","через [[+days]] дней"]';
 $_lang['da_weeks_future'] = '["через [[+weeks]] неделю","через [[+weeks]] недели","через [[+weeks]] недель"]';
+$_lang['da_minutes_less_future'] = 'меньше чем через минуту';
+$_lang['da_hours_less_future'] = 'меньше чем через час';
+$_lang['da_days_less_future'] = 'меньше чем через день';
+$_lang['da_weeks_less_future'] = 'меньше чем через неделю';

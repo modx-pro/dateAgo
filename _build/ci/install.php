@@ -25,7 +25,7 @@ if (!copy($file, MODX_CORE_PATH . 'packages/' . $source)) {
     exit(1);
 }
 
-// fetchit-1.1.3-pl: name, version, release.
+// dateago-1.2.0-pl: name, version, release.
 list($name, $version, $release) = array_pad(explode('-', $signature, 3), 3, '');
 $parts = array_pad(explode('.', $version), 3, 0);
 preg_match('/^([a-z]+)(\d*)$/i', $release, $match);
