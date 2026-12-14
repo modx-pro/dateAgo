@@ -16,16 +16,19 @@ if (!function_exists('declension')) {
         if (empty($lang)) {
             $lang = 'en';
             if (isset($modx) && is_object($modx)) {
-                if (!empty($modx->context) && is_object($modx->context) && method_exists($modx->context, 'getOption')) {
-                    $contextLang = $modx->context->getOption('cultureKey', null, null);
-                    if (!empty($contextLang)) {
-                        $lang = $contextLang;
-                    }
-                }
-                if ($lang === 'en' && method_exists($modx, 'getOption')) {
+                /* Global cultureKey first: in a web request it already reflects
+                 * the current context; the context config is only a fallback
+                 * (e.g. CLI runs initialized without a culture). */
+                if (method_exists($modx, 'getOption')) {
                     $globalLang = $modx->getOption('cultureKey', null, null);
                     if (!empty($globalLang)) {
                         $lang = $globalLang;
+                    }
+                }
+                if ($lang === 'en' && !empty($modx->context) && is_object($modx->context) && method_exists($modx->context, 'getOption')) {
+                    $contextLang = $modx->context->getOption('cultureKey', null, null);
+                    if (!empty($contextLang)) {
+                        $lang = $contextLang;
                     }
                 }
             }

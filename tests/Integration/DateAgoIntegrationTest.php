@@ -39,6 +39,28 @@ class DateAgoIntegrationTest extends TestCase
         return class_exists('MODX\\Revolution\\modX') ? 'MODX\\Revolution\\modSnippet' : 'modSnippet';
     }
 
+    /**
+     * Switch cultureKey and forget already-loaded lexicon topics:
+     * modLexicon::load() skips topics loaded earlier in the same process,
+     * so a mid-process culture switch would keep the previous language.
+     * (A real web request has one culture per process.)
+     */
+    private function setCulture($culture)
+    {
+        self::$modx->setOption('cultureKey', $culture);
+        $lex = self::$modx->lexicon;
+        if (is_object($lex)) {
+            $ref = new \ReflectionObject($lex);
+            foreach (array('_loadedTopics', '_lexicon') as $prop) {
+                if ($ref->hasProperty($prop)) {
+                    $p = $ref->getProperty($prop);
+                    $p->setAccessible(true);
+                    $p->setValue($lex, array());
+                }
+            }
+        }
+    }
+
     public function testSnippetIsInstalled()
     {
         $snippet = self::$modx->getObject($this->snippetClass(), array('name' => 'dateAgo'));
@@ -52,7 +74,7 @@ class DateAgoIntegrationTest extends TestCase
     public function testRunSnippetEnglish()
     {
         $now = 1700000000;
-        self::$modx->setOption('cultureKey', 'en');
+        $this->setCulture('en');
         $out = self::$modx->runSnippet('dateAgo', array(
             'input' => $now - 300,
             'current' => $now,
@@ -63,7 +85,7 @@ class DateAgoIntegrationTest extends TestCase
     public function testRunSnippetRussian()
     {
         $now = 1700000000;
-        self::$modx->setOption('cultureKey', 'ru');
+        $this->setCulture('ru');
         try {
             $out = self::$modx->runSnippet('dateAgo', array(
                 'input' => $now - 300,
@@ -71,14 +93,14 @@ class DateAgoIntegrationTest extends TestCase
             ));
             $this->assertSame('5 минут назад', $out);
         } finally {
-            self::$modx->setOption('cultureKey', 'en');
+            $this->setCulture('en');
         }
     }
 
     public function testOutputFilterChain()
     {
         $now = 1700000000;
-        self::$modx->setOption('cultureKey', 'en');
+        $this->setCulture('en');
         $modx = self::$modx;
         $resource = $modx->newObject(class_exists('MODX\\Revolution\\modX') ? 'MODX\\Revolution\\modResource' : 'modResource');
         $spec = array('input' => (string)($now - 3600), 'current' => (string)$now);
