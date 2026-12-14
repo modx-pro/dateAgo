@@ -27,7 +27,7 @@ dateAgo is a single tiny MODX Revolution snippet that turns any date into a rela
 - **Localized pluralization.** Minutes and hours inflect correctly in Russian (`1 минута`, `2 минуты`, `5 минут`), English, German and Kazakh, and month names in the fallback date are localized too.
 - **Predictable thresholds.** "Just now", minutes, hours and today/yesterday/tomorrow windows are plain numeric properties — tune them per call without editing code.
 - **Deterministic in tests and previews.** The `current` property pins the reference "now", so output for a given input is fully reproducible.
-- **Maintained for current stacks.** One package built on MODX 2.8.6 installs on MODX 2.8 and MODX 3.x; CI lints and unit-tests PHP 7.4–8.5 and integration-tests live installs on MODX 2.8.6/PHP 7.4 and MODX 3.2.4/PHP 8.2–8.5.
+- **Maintained for current stacks.** One package built on MODX 2.8.9 installs on MODX 2.8 and MODX 3.x; CI lints and unit-tests PHP 7.4–8.5 and integration-tests live installs on MODX 2.8.9/PHP 7.4 and MODX 3.2.4/PHP 8.2–8.5.
 
 ## Requirements
 
@@ -139,7 +139,7 @@ composer test               # Unit: stub MODX, no database needed
 MODX_TEST_BASE=/path/to/modx/ composer test:integration   # live MODX 2.8/3.x with the package installed
 ```
 
-CI mirrors pdoTools3's layout: a PHP lint + unit matrix (7.4–8.5), an integration matrix that installs the built transport package on clean MODX 2.8.6/PHP 7.4 and MODX 3.2.4/PHP 8.2–8.5 sites and renders a smoke resource over HTTP, plus a coverage job. Releases build the package on MODX 2.8.6 with PHP 7.4 (a package built on MODX 2 installs on both major versions) and publish the zip with notes taken from `core/components/dateago/docs/changelog.txt`.
+CI mirrors pdoTools3's layout: a PHP lint + unit matrix (7.4–8.5), an integration matrix that installs the built transport package on clean MODX 2.8.9/PHP 7.4 and MODX 3.2.4/PHP 8.2–8.5 sites and renders a smoke resource over HTTP, plus a coverage job. Releases build the package on MODX 2.8.9 with PHP 7.4 (a package built on MODX 2 installs on both major versions) and publish the zip with notes taken from `core/components/dateago/docs/changelog.txt`.
 
 To build the transport package locally against an installed MODX:
 

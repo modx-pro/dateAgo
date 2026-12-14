@@ -2,7 +2,7 @@
 
 /**
  * Builds the transport package against the MODX tree in MODX_ROOT
- * (see package.yml: built on MODX 2.8.6, installs on MODX 2 and 3).
+ * (see package.yml: built on MODX 2.8.9, installs on MODX 2 and 3).
  * Used so workflows have no inline php -r.
  */
 $root = getenv('MODX_ROOT');

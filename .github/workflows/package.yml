@@ -11,7 +11,7 @@ on:
         value: ${{ jobs.build.outputs.signature }}
 
 env:
-  MODX_VERSION: 2.8.6-pl
+  MODX_VERSION: 2.8.9-pl
   MODX_ROOT: /tmp/modx
 
 defaults:
@@ -20,7 +20,7 @@ defaults:
 
 jobs:
   build:
-    name: Build on MODX 2.8.6
+    name: Build on MODX 2.8.9
     runs-on: ubuntu-latest
     outputs:
       signature: ${{ steps.version.outputs.signature }}

@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a tag vX.Y.Z builds the package on MODX 2.8.6, checks it on MODX 2
+# Pushing a tag vX.Y.Z builds the package on MODX 2.8.9, checks it on MODX 2
 # and MODX 3, and only then creates the GitHub release with the package and
 # notes from core/components/dateago/docs/changelog.txt. Started by hand
 # (workflow_dispatch), it only builds and checks the package; the zip is kept

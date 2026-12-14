@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format
 is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-One transport package installs on MODX 2.8 and MODX 3.x (built on MODX 2.8.6,
+One transport package installs on MODX 2.8 and MODX 3.x (built on MODX 2.8.9,
 PHP 7.4-8.5).
 
 ## [Unreleased]
@@ -44,8 +44,8 @@ PHP 7.4-8.5).
   captions in en/ru/de/kz) and numeric property values use one consistent type.
 - Test suite: unit tests on a stub MODX (golden-master output of 1.0.4 pinned
   for valid inputs) and live integration tests; GitHub Actions CI mirroring
-  pdoTools3 (lint/unit/integration/coverage on PHP 7.4-8.5, MODX 2.8.6 + 3.2.4)
-  and a FetchIt-style release pipeline (package built on MODX 2.8.6).
+  pdoTools3 (lint/unit/integration/coverage on PHP 7.4-8.5, MODX 2.8.9 + 3.2.4)
+  and a FetchIt-style release pipeline (package built on MODX 2.8.9).
 - Issue/PR templates and CONTRIBUTING.
 
 ### Changed

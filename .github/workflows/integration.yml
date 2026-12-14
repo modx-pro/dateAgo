@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - modx: 2.8.6-pl
+          - modx: 2.8.9-pl
             php: '7.4'
           - modx: 3.2.4-pl
             php: '8.2'

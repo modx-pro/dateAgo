@@ -30,6 +30,6 @@ body:
     attributes:
       label: Версии
       description: "dateAgo / MODX / PHP (если релевантно)"
-      placeholder: "dateAgo 1.0.4-pl, MODX 2.8.6-pl, PHP 7.4.33"
+      placeholder: "dateAgo 1.0.4-pl, MODX 2.8.9-pl, PHP 7.4.33"
     validations:
       required: false
