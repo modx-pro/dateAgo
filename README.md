@@ -1,5 +1,157 @@
-## dateAgo
+# dateAgo — human-readable relative dates for MODX Revolution 2 & 3
 
-Snippet for MODX Revolution.
+[![Tests](https://github.com/modx-pro/dateAgo/actions/workflows/phpunit.yml/badge.svg)](https://github.com/modx-pro/dateAgo/actions/workflows/phpunit.yml)
+[![PHP versions](https://img.shields.io/badge/php-7.4%20%7C%208.0%20%7C%208.1%20%7C%208.2%20%7C%208.3%20%7C%208.4%20%7C%208.5-777BB4)](https://github.com/modx-pro/dateAgo/actions/workflows/phpunit.yml)
+[![MODX](https://img.shields.io/badge/MODX-2.8%20%7C%203.x-10243E)](https://modx.com/)
+[![Latest release](https://img.shields.io/github/v/release/modx-pro/dateAgo)](https://github.com/modx-pro/dateAgo/releases)
+[![License: GPL-2.0](https://img.shields.io/badge/license-GPL--2.0-green)](core/components/dateago/docs/license.txt)
 
-It transform any date into "[[+count]] minutes ago" or "[[+count]] hours ago".
+dateAgo is a single tiny MODX Revolution snippet that turns any date into a relative, human-readable label: **"5 minutes ago"**, **"2 hours ago"**, **"Yesterday at 22:10"** — falling back to a full localized date for anything older. It works as an output filter on resource fields (`publishedon`, `createdon`, TVs) and as a direct snippet call, on **MODX 2.8 and MODX 3.x** with **PHP 7.4–8.5**, in one transport package.
+
+## Contents
+
+- [Why dateAgo](#why-dateago)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Parameters](#parameters)
+- [How it works](#how-it-works)
+- [Repository structure](#repository-structure)
+- [Development and tests](#development-and-tests)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Why dateAgo
+
+- **One snippet, zero dependencies.** No classes to wire up, no assets, no settings — install the package and use `[[+publishedon:dateAgo]]`.
+- **Localized pluralization.** Minutes and hours inflect correctly in Russian (`1 минута`, `2 минуты`, `5 минут`), English, German and Kazakh, and month names in the fallback date are localized too.
+- **Predictable thresholds.** "Just now", minutes, hours and today/yesterday/tomorrow windows are plain numeric properties — tune them per call without editing code.
+- **Deterministic in tests and previews.** The `current` property pins the reference "now", so output for a given input is fully reproducible.
+- **Maintained for current stacks.** One package built on MODX 2.8.6 installs on MODX 2.8 and MODX 3.x; CI lints and unit-tests PHP 7.4–8.5 and integration-tests live installs on MODX 2.8.6/PHP 7.4 and MODX 3.2.4/PHP 8.2–8.5.
+
+## Requirements
+
+- **MODX Revolution 2.8.x or 3.x**
+- **PHP 7.4–8.5** (the runtime code parses on PHP 7.4 and uses only APIs common to MODX 2 and MODX 3)
+
+## Installation
+
+1. Download `dateago-*.transport.zip` from [GitHub Releases](https://github.com/modx-pro/dateAgo/releases).
+2. In the MODX manager, open **Extras → Installer**, upload the archive and install the package.
+3. Use it as an output filter or a snippet call (see below) — no configuration needed.
+
+## Quick start
+
+As an output filter on a resource field:
+
+```modx
+[[+publishedon:dateAgo]]
+[[+createdon:dateAgo]]
+```
+
+As a direct snippet call with an explicit input:
+
+```modx
+[[!dateAgo? &input=`2023-11-14 22:08:20`]]
+[[!dateAgo? &input=`1700000000`]]
+```
+
+Adjust the windows and formats per call:
+
+```modx
+[[!dateAgo? &input=`[[+publishedon]]`
+    &dateFormat=`d F Y, H:i`
+    &dateNow=`60`
+    &dateMinutes=`120`
+    &dateHours=`48`
+    &dateDay=`day, H:i`]]
+```
+
+Override several properties at once with a JSON `options` object:
+
+```modx
+[[!dateAgo? &input=`[[+publishedon]]` &options=`{"dateNow":60,"dateHours":24}`]]
+```
+
+Pin the reference time (handy for previews):
+
+```modx
+[[!dateAgo? &input=`2023-11-14 22:08:20` &current=`1700000000`]]
+```
+
+Examples with `current=1700000000` (2023-11-14 22:13:20 UTC):
+
+| Input | Output |
+|---|---|
+| 5 seconds ago | Just now |
+| 5 minutes ago | 5 minutes ago |
+| 3 hours ago | 3 hours ago |
+| 1 day ago | Yesterday at 22:13 |
+| 3 days ago | 11 november 2023, 22:13 |
+
+## Parameters
+
+| Property | Default | Description |
+|---|---|---|
+| `input` | — | Date to format: a Unix timestamp or any string `strtotime()` understands. As an output filter this is the placeholder value. |
+| `dateFormat` | `d F Y, H:i` | Fallback format for older/farther dates. `F` is replaced with the localized month name. |
+| `dateNow` | `10` | Seconds window rendered as "Just now". `0` disables. |
+| `dateDay` | `day H:i` | Format for today/yesterday/tomorrow. The word `day` is replaced with the localized "Today at"/"Yesterday at"/"Tomorrow at". Empty disables. |
+| `dateMinutes` | `59` | Minutes window: values rounding below this render as "N minutes ago". `0` disables. |
+| `dateHours` | `10` | Hours window: values rounding below this render as "N hours ago". `0` disables. |
+| `current` | current time | Reference timestamp used as "now" for all calculations. Empty = real now. |
+
+## How it works
+
+For a parsed input timestamp and `delta = current - input`:
+
+1. `delta < dateNow` (and `delta > 0`) → "Just now".
+2. `round(delta / 60) < dateMinutes` → "N minutes ago" with localized pluralization (below a minute: "Less than a minute ago").
+3. `round(delta / 3600) < dateHours` → "N hours ago" (below an hour: "Less than an hour ago").
+4. Same, previous or next calendar day relative to `current` → the `dateDay` format with `day` replaced by "Today at"/"Yesterday at"/"Tomorrow at".
+5. Otherwise → `dateFormat` with the localized month name.
+
+Notes:
+
+- Minutes/hours labels are computed with `round()`, so boundaries follow rounding: at `dateHours=10`, 89 minutes render as "1 hour ago" and 90 minutes as "2 hours ago". This is the behaviour pinned by the golden-master tests; changing the boundary logic is tracked as a separate enhancement.
+- Future dates only get the today/tomorrow treatment; farther in the future falls back to `dateFormat`.
+- An empty or unparseable input renders an empty string.
+
+## Repository structure
+
+```
+_build/                 transport package build (MODX 2.8 + 3.x)
+    ci/                 version check, MODX download/setup, package install, HTTP smoke
+core/components/dateago/
+    elements/snippets/  snippet.dateago.php — the whole runtime
+    include/            declension.php — localized pluralization helper
+    lexicon/            en / ru / de / kz
+    docs/               license.txt, readme.txt, changelog.txt
+.github/workflows/      phpunit.yml (lint/unit/integration/coverage), package.yml, integration.yml, release.yml
+tests/                  unit tests on a stub MODX + live integration tests
+```
+
+## Development and tests
+
+```bash
+composer install
+composer test               # Unit: stub MODX, no database needed
+MODX_TEST_BASE=/path/to/modx/ composer test:integration   # live MODX 2.8/3.x with the package installed
+```
+
+CI mirrors pdoTools3's layout: a PHP lint + unit matrix (7.4–8.5), an integration matrix that installs the built transport package on clean MODX 2.8.6/PHP 7.4 and MODX 3.2.4/PHP 8.2–8.5 sites and renders a smoke resource over HTTP, plus a coverage job. Releases build the package on MODX 2.8.6 with PHP 7.4 (a package built on MODX 2 installs on both major versions) and publish the zip with notes taken from `core/components/dateago/docs/changelog.txt`.
+
+To build the transport package locally against an installed MODX:
+
+```bash
+MODX_ROOT=/path/to/modx/ php _build/ci/build-package.php
+# → /path/to/modx/core/packages/dateago-<version>-pl.transport.zip
+```
+
+## Contributing
+
+See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md). In short: code must parse on PHP 7.4 and run on both MODX 2.8 and 3.x, behaviour for existing valid calls must not change silently (golden-master tests pin it), lexicon changes go to all shipped languages, and user-visible changes need a changelog entry.
+
+## License
+
+GPL-2.0 — see [core/components/dateago/docs/license.txt](core/components/dateago/docs/license.txt). The original relative-date algorithm comes from the LiveStreet CMS project.

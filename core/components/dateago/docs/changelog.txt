@@ -1,22 +1,79 @@
 Changelog for dateAgo.
 
-1.0.4
-==============
+All notable changes to this project are documented in this file. The format
+is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
+project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+One transport package installs on MODX 2.8 and MODX 3.x (built on MODX 2.8.6,
+PHP 7.4-8.5).
+
+## [Unreleased]
+
+## [1.1.0] - 2026-12-15
+
+### Fixed
+
+- PHP 8 fatal on non-string `input` (preg_match TypeError): invalid types now
+  return an empty string.
+- Unparseable dates no longer render as "01 january 1970": `strtotime() === false`
+  returns an empty string.
+- Undefined array key warnings and PHP 8.1+ null deprecations when snippet
+  properties are missing: all properties have defaults in code, synced with
+  `_build/properties/properties.dateago.php`.
+- `declension()` redeclare fatal: the function is now guarded with
+  `function_exists`; the include path is built from the `core_path` option
+  instead of a hardcoded constant.
+- "Tomorrow" was unreachable for future dates (the `dateDay` branch required a
+  past date): future dates on the same/next day now render "Today at ..." /
+  "Tomorrow at ..." like past dates render "Yesterday at ...".
+- `empty($input)` swallowed the valid timestamp `0`; an empty input now returns
+  an empty string instead of `false`.
+- A scalar JSON value in `&options` broke `array_merge` with a TypeError;
+  options are now applied only when they decode to an array.
+- The `dateDay` branch computed today/yesterday from the real clock and ignored
+  the `current` property: day boundaries now follow `current`.
+- Month/day word escaping was fragile for non-ASCII words (German "März",
+  Cyrillic): only ASCII date-format letters are escaped now; a broken
+  `da_months` lexicon entry falls back to English month names.
+- `declension()` no longer warns on broken JSON forms and reads the culture
+  from the current context first (then the global `cultureKey`).
+
+### Added
+
+- `current` snippet property is now declared in the manager (with lexicon
+  captions in en/ru/de/kz) and numeric property values use one consistent type.
+- Test suite: unit tests on a stub MODX (golden-master output of 1.0.4 pinned
+  for valid inputs) and live integration tests; GitHub Actions CI mirroring
+  pdoTools3 (lint/unit/integration/coverage on PHP 7.4-8.5, MODX 2.8.6 + 3.2.4)
+  and a FetchIt-style release pipeline (package built on MODX 2.8.6).
+- Issue/PR templates and CONTRIBUTING.
+
+### Changed
+
+- Build modernised: `const` package constants, `PKG_AUTO_INSTALL = false`,
+  duplicate file resolver removed from the transport build, 24-hour `created`
+  timestamp, snippet content extraction no longer strips `<?php`/`?>` inside
+  strings, snippet description filled in for the MODX manager.
+- One package for MODX 2.8 and MODX 3.x on PHP 7.4-8.5 (was untested since
+  1.0.4 from 2016).
+
+## [1.0.4] - 2016-02-29
+
 - Improved support of future dates.
 - Added german translation by exside.
 
-1.0.3
-==============
+## [1.0.3]
+
 - Added kazakh lexicon.
 
-1.0.2
-==============
+## [1.0.2]
+
 - The snippet is no longer static.
 
-1.0.1
-==============
-- Fixed mistypes
+## [1.0.1]
 
-1.0.0
-==============
+- Fixed mistypes.
+
+## [1.0.0]
+
 - Initial release.
