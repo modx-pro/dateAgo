@@ -30,6 +30,8 @@ class DateAgoIntegrationTest extends TestCase
         require $base . 'core/model/modx/modx.class.php';
         self::$modx = new \modX();
         self::$modx->initialize('mgr');
+        /* Snippet helpers (declension()) expect a global $modx, like in a web request. */
+        $GLOBALS['modx'] = self::$modx;
     }
 
     private function snippetClass()
@@ -43,7 +45,8 @@ class DateAgoIntegrationTest extends TestCase
         $this->assertNotNull($snippet, 'dateAgo snippet was not installed by the transport package');
         $props = $snippet->getProperties();
         $this->assertArrayHasKey('current', $props, 'current property is missing');
-        $this->assertSame(59, (int)$props['dateMinutes']['value']);
+        /* getProperties() returns a flat name => value map. */
+        $this->assertSame(59, (int)$props['dateMinutes']);
     }
 
     public function testRunSnippetEnglish()

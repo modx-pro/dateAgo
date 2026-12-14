@@ -32,7 +32,7 @@ if (!function_exists('declension')) {
         }
         $forms = (isset($modx) && is_object($modx) && method_exists($modx, 'fromJSON'))
             ? $modx->fromJSON($forms)
-            : null;
+            : json_decode((string)$forms, true);
         if (!is_array($forms) || $forms === array()) {
             return isset($forms) && is_string($forms) ? $forms : '';
         }

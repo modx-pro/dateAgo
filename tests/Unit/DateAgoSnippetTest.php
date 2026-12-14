@@ -252,4 +252,18 @@ class DateAgoSnippetTest extends TestCase
 
         $this->assertSame('', declension(5, 'not-json', 'ru'));
     }
+
+    public function testDeclensionWithoutGlobalModx()
+    {
+        // API/CLI embedding: no global $modx - json_decode fallback must work.
+        $backup = isset($GLOBALS['modx']) ? $GLOBALS['modx'] : null;
+        unset($GLOBALS['modx']);
+        try {
+            $ruForms = '["1 минута","2 минуты","5 минут"]';
+            $this->assertSame('5 минут', declension(5, $ruForms, 'ru'));
+            $this->assertSame('1 минута', declension(1, $ruForms, 'ru'));
+        } finally {
+            $GLOBALS['modx'] = $backup;
+        }
+    }
 }
