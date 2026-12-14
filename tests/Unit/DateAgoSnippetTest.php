@@ -466,11 +466,11 @@ class DateAgoSnippetTest extends TestCase
     public function testNegativeAndFloatTimestamps()
     {
         // #44: numeric strings are timestamps (negative/float truncated sanely).
-        $this->assertSame('Today at 23:55', $this->runSnippet('-300', array(
+        $this->assertSame('Just now', $this->runSnippet('-300', array(
             'dateFormat' => 'd F Y, H:i', 'dateNow' => 10, 'dateDay' => 'day H:i',
             'dateMinutes' => 59, 'dateHours' => 10, 'current' => '1969-12-31 23:55:00',
         )));
-        $this->assertSame('Today at 22:13', $this->runSnippet('1700000000.5', $this->baseProps()));
+        $this->assertSame('Just now', $this->runSnippet('1700000000.5', $this->baseProps()));
     }
 
     public function testSnakeCaseAliasesEach()
@@ -547,6 +547,33 @@ class DateAgoSnippetTest extends TestCase
                 }
             }
         }
+    }
+
+    public function testZeroDeltaIsJustNow()
+    {
+        // #37: input == current falls inside the dateNow window.
+        $this->assertSame('Just now', $this->runSnippet(self::NOW, $this->baseProps()));
+        // With the window disabled, zero delta reads as "less than a minute".
+        $this->assertSame(
+            'Less than a minute ago',
+            $this->runSnippet(self::NOW, $this->baseProps(array('dateNow' => 0)))
+        );
+    }
+
+    public function testCurrentZeroIsValidEpoch()
+    {
+        // #38 (option 1): 0 and '0' are valid reference timestamps, not empty.
+        $this->assertSame('Today at 00:05', $this->runSnippet(300, array('current' => 0)));
+        $this->assertSame('Today at 00:05', $this->runSnippet(300, array('current' => '0')));
+    }
+
+    public function testArrayOptionsAreApplied()
+    {
+        // #39: Fenom-style array options merge like decoded JSON.
+        $this->assertSame(
+            'Just now',
+            $this->runSnippet(self::NOW - 3600, $this->baseProps(), array('dateNow' => 7200))
+        );
     }
 
     public function testDeclensionWithoutGlobalModx()

@@ -11,7 +11,7 @@ $_lang['da_dateDay'] = 'Dient dazu Angaben wie "Heute", "Gestern", "Morgen" zu e
 $_lang['da_dateNow'] = 'Anzahl Sekunden während Status "Gerade jetzt" angezeigt werden soll.';
 $_lang['da_dateMinutes'] = 'Anzahl Minuten während Status "vor ... Minuten" angezeigt werden soll.';
 $_lang['da_dateHours'] = 'Anzahl Stunden während Status "vor ... Stunden" angezeigt werden soll.';
-$_lang['da_current'] = 'Referenz-Zeitstempel ("Jetzt") für relative Berechnungen. Leer = aktuelle Zeit.';
+$_lang['da_current'] = 'Referenz-Zeitstempel ("Jetzt") für relative Berechnungen. Leer = aktuelle Zeit; 0 ist gültig (Unix-Epoche); nicht parsebare Werte fallen auf die aktuelle Zeit zurück (mit Log-Eintrag).';
 $_lang['da_dateDays'] = 'Anzahl Tage, während Status "vor ... Tagen" angezeigt werden soll. 0 = deaktiviert.';
 $_lang['da_dateWeeks'] = 'Anzahl Wochen, während Status "vor ... Wochen" angezeigt werden soll. 0 = deaktiviert.';
 $_lang['da_future'] = 'Zukünftige Daten symmetrisch anzeigen ("in 5 Minuten") statt nur Heute/Morgen. 1 = aktiviert.';

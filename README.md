@@ -74,6 +74,8 @@ Override several properties at once with a JSON `options` object:
 [[!dateAgo? &input=`[[+publishedon]]` &options=`{"dateNow":60,"dateHours":24}`]]
 ```
 
+In Fenom/pdoTools calls, pass `options` as a PHP array instead of JSON — same semantics (priority over same-named call parameters).
+
 Pin the reference time (handy for previews):
 
 ```modx
@@ -107,7 +109,7 @@ Examples with `current=1700000000` (2023-11-14 22:13:20 UTC):
 | `wrapTime` | `0` | `1` wraps the result in `<time datetime="…">` with an RFC3339 date. |
 | `intl` | `0` | `1` takes month names from `IntlDateFormatter` by `cultureKey` when ext-intl is available, falling back to lexicon months. |
 | `onInvalid` | *(empty)* | `input` returns the original input unchanged for unparseable dates; anything else renders an empty string. |
-| `current` | current time | Reference timestamp used as "now" for all calculations (a Unix timestamp or a `strtotime()` string). Empty = real now. |
+| `current` | current time | Reference timestamp used as "now" for all calculations (a Unix timestamp or a `strtotime()` string). Empty = real now; `0` is a valid value (Unix epoch); an unparseable value falls back to real now and is logged. |
 
 Property names also work in snake_case (`date_format`, `date_now`, `date_day`, `date_minutes`, `date_hours`, `date_days`, `date_weeks`); the camelCase name wins if both are given.
 

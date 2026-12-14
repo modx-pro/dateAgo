@@ -24,7 +24,10 @@ $defaults = array(
 if (!isset($scriptProperties) || !is_array($scriptProperties)) {
     $scriptProperties = array();
 }
-if (!empty($options) && is_string($options)) {
+if (isset($options) && is_array($options)) {
+    /* Fenom/pdoTools calls may pass options as a PHP array, not JSON. */
+    $scriptProperties = array_merge($scriptProperties, $options);
+} elseif (!empty($options) && is_string($options)) {
     $decodedOptions = $modx->fromJSON($options);
     if (is_array($decodedOptions)) {
         $scriptProperties = array_merge($scriptProperties, $decodedOptions);
@@ -96,11 +99,19 @@ $lex = static function ($key, $params = array()) use ($modx, $culture) {
 };
 
 $currentRaw = $scriptProperties['current'];
-if (!empty($currentRaw) && is_numeric($currentRaw)) {
-    $current = (int)$currentRaw;
+if ($currentRaw !== null && $currentRaw !== '' && is_numeric($currentRaw)) {
+    /* 0 is a valid reference timestamp (Unix epoch), not "empty". */
+    $current = (int)floatval($currentRaw);
 } elseif (is_string($currentRaw) && trim($currentRaw) !== '') {
     $parsedCurrent = strtotime($currentRaw);
-    $current = ($parsedCurrent !== false) ? $parsedCurrent : time();
+    if ($parsedCurrent !== false) {
+        $current = $parsedCurrent;
+    } else {
+        if (method_exists($modx, 'log')) {
+            $modx->log(modX::LOG_LEVEL_WARN, '[dateAgo] Invalid current value "' . $currentRaw . '", falling back to current time');
+        }
+        $current = time();
+    }
 } else {
     $current = time();
 }
@@ -145,7 +156,7 @@ $units = array(
         'futureKey' => 'da_weeks_future', 'futureLess' => 'da_weeks_less_future', 'ph' => 'weeks'),
 );
 
-if ($delta > 0) {
+if ($delta >= 0) {
     if ($dateNow > 0 && $delta < $dateNow) {
         return $wrap($lex('da_now'));
     }

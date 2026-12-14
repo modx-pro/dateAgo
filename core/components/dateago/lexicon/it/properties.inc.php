@@ -11,7 +11,7 @@ $_lang['da_dateDay'] = 'Indica la sostituzione di «Oggi», «Ieri», «Domani»
 $_lang['da_dateNow'] = 'Numero di secondi durante i quali l’evento ha lo stato «Adesso»';
 $_lang['da_dateMinutes'] = 'Numero di minuti durante i quali l’evento ha lo stato «... minuti fa»';
 $_lang['da_dateHours'] = 'Numero di ore durante le quali l’evento ha lo stato «... ore fa»';
-$_lang['da_current'] = 'Timestamp di riferimento («adesso») per i calcoli relativi. Vuoto = ora corrente.';
+$_lang['da_current'] = 'Timestamp di riferimento («adesso») per i calcoli relativi. Vuoto = ora corrente; 0 è valido (epoca Unix); un valore non interpretabile ricade sull’ora corrente (con registrazione nel log).';
 $_lang['da_dateDays'] = 'Numero di giorni durante i quali l’evento ha lo stato «... giorni fa». 0 = disabilitato.';
 $_lang['da_dateWeeks'] = 'Numero di settimane durante le quali l’evento ha lo stato «... settimane fa». 0 = disabilitato.';
 $_lang['da_future'] = 'Mostrare le date future in modo simmetrico («tra 5 minuti») invece di solo Oggi/Domani. 1 = abilitato.';

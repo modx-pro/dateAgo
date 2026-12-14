@@ -11,7 +11,7 @@ $_lang['da_dateDay'] = 'Points to the need to replace "Today", "Yesterday", "Tom
 $_lang['da_dateNow'] = 'Number of seconds, during which event has status "Just now"';
 $_lang['da_dateMinutes'] = 'Number of minutes, during which event has status "... minutes ago"';
 $_lang['da_dateHours'] = 'Number of hours, during which event has status "... hours ago"';
-$_lang['da_current'] = 'Reference timestamp ("now") for relative calculations. Empty = current time.';
+$_lang['da_current'] = 'Reference timestamp ("now") for relative calculations. Empty = current time; 0 is a valid value (Unix epoch); unparseable values fall back to current time (logged).';
 $_lang['da_dateDays'] = 'Number of days, during which event has status "... days ago". 0 = disabled.';
 $_lang['da_dateWeeks'] = 'Number of weeks, during which event has status "... weeks ago". 0 = disabled.';
 $_lang['da_future'] = 'Render future dates symmetrically ("in 5 minutes") instead of only Today/Tomorrow. 1 = enabled.';

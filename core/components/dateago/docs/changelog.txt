@@ -26,6 +26,13 @@ PHP 7.4-8.5).
 - Internal refactor: past/future windows driven by one units table; behaviour
   unchanged (golden-master green). Build/test hygiene: guarded snippet-content
   extraction, smoke script binds the `BASE_URL` port, dead code removed.
+- Zero delta (`input == current`) now falls inside the "Just now" window
+  (or "less than a minute ago" when `dateNow` is disabled) instead of the
+  today/yesterday branch.
+- `current=0` is accepted as a valid reference timestamp (Unix epoch);
+  an unparseable `current` string falls back to real now with a log warning.
+- `options` passed as a PHP array (Fenom/pdoTools calls) is merged like
+  decoded JSON instead of being silently ignored.
 
 ## [1.2.0] - 2026-12-15
 
