@@ -209,8 +209,16 @@ if (!empty($dateDayFormat)) {
 
 $month = '';
 if (!empty($scriptProperties['intl']) && class_exists('IntlDateFormatter')) {
+    /* MODX cultureKeys are not always ICU locales (kz -> kk, ua -> uk);
+     * without the mapping older PHP/ICU silently formats the root locale. */
+    $icuLocale = $culture;
+    if ($culture === 'kz') {
+        $icuLocale = 'kk';
+    } elseif ($culture === 'ua') {
+        $icuLocale = 'uk';
+    }
     try {
-        $formatter = new IntlDateFormatter($culture, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $timezone, null, 'MMMM');
+        $formatter = new IntlDateFormatter($icuLocale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $timezone, null, 'MMMM');
         $intlMonth = $formatter->format($dtDate->getTimestamp());
         if (is_string($intlMonth) && $intlMonth !== '') {
             $month = $intlMonth;
