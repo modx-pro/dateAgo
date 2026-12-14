@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: README компонента
+    url: https://github.com/modx-pro/dateAgo#readme
+    about: Установка, параметры сниппета и примеры вызовов
+  - name: Обсуждения (Telegram)
+    url: https://t.me/ru_modx
+    about: Задайте вопрос в Telegram-сообществе MODX

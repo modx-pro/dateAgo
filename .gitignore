@@ -1,5 +1,7 @@
 config.core.php
 .DS_Store
-.gitignore
 .idea
-config.core.php
+.codegraph/
+/vendor/
+.phpunit.cache
+coverage/

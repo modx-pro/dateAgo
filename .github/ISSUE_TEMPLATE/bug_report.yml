@@ -1,0 +1,55 @@
+name: Баг
+description: Что-то сломалось, падает или выводит не то на MODX 2/3 + PHP 7.4–8.5
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Что произошло
+      description: Факт. Без догадок. Укажите входное значение и полученный вывод.
+      placeholder: При input = "2023-11-14 22:13:00" и &current=`1700000000` сниппет вывел "01 january 1970, 00:00" вместо даты.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидание
+      placeholder: Сниппет выводит дату в формате dateFormat, а не эпоху 1970.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги
+      placeholder: |
+        1. Вызвать сниппет или output-filter с минимальными параметрами
+        2. Подставить входное значение (timestamp, строку даты, пустое значение)
+        3. Увидеть вывод / warning / fatal в error.log
+      render: markdown
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Версии
+      description: "dateAgo / MODX / PHP"
+      placeholder: "dateAgo 1.0.4-pl, MODX 3.2.4-pl, PHP 8.3.12"
+    validations:
+      required: true
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Вызов сниппета / output-filter
+      description: Минимальный код, который воспроизводит баг (вызов, параметры, культура).
+      render: modx
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Логи / фактический вывод
+      description: Строки из core/cache/logs/error.log или фактический вывод сниппета.
+      render: shell
+    validations:
+      required: false

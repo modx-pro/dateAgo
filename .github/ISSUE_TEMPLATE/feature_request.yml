@@ -1,0 +1,35 @@
+name: Улучшение
+description: Новое поведение или API сниппета dateAgo
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Задача
+      description: Какую боль закрываете. Не «было бы круто».
+      placeholder: Даты старше dateHours сразу выводятся полным форматом, хотя для ленты новостей нужен диапазон «3 дня назад».
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Предложение
+      placeholder: Добавить необязательный параметр &dateDays=`7` (0 = выключено, текущее поведение не меняется) и ключи da_days в лексиконы.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Альтернативы
+      description: Что уже пробовали или почему не хватает текущих параметров (dateNow/dateMinutes/dateHours/dateDay/dateFormat).
+    validations:
+      required: false
+  - type: input
+    id: versions
+    attributes:
+      label: Версии
+      description: "dateAgo / MODX / PHP (если релевантно)"
+      placeholder: "dateAgo 1.0.4-pl, MODX 2.8.6-pl, PHP 7.4.33"
+    validations:
+      required: false
