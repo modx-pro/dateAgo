@@ -5,3 +5,4 @@ config.core.php
 /vendor/
 .phpunit.cache
 coverage/
+.phpunit.result.cache
