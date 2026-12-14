@@ -9,6 +9,8 @@ PHP 7.4-8.5).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
 ### Added
 
 - Optional `dateDays`/`dateWeeks` windows (default `0` = disabled) rendering
