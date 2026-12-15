@@ -13,116 +13,64 @@ PHP 7.4-8.5).
 
 ### Fixed
 
-- Package uninstall now removes the snippet object from the database
-  instead of restoring the pre-install object xPDO preserved during
-  install (which left a broken snippet behind after its files were gone).
+- Package uninstall now removes the snippet object from the database instead of restoring the pre-install object xPDO preserved during install (which left a broken snippet behind after its files were gone).
 
 ## [1.2.1] - 2026-12-15
 
 ### Fixed
 
-- `intl=1` no longer throws `ValueError` for locales ICU rejects (e.g. `kz`):
-  invalid locales fall back to lexicon month names as documented.
-- `declension()` normalizes regional locales (`ru-RU` -> `ru`, `uk_UA` -> `uk`)
-  and tolerates sparse/broken form arrays without warnings or null returns.
-- Snippet-level culture resolution (#28): the context `cultureKey` is honoured
-  first (lexicon loading, `declension()`, intl), then the global `cultureKey`.
-- Future dates with `future=1` now have symmetric less-than phrases
-  ("in less than a minute/a day/a week") instead of falling back to "Just now"
-  or the today/tomorrow branch.
-- PHP warnings on edge inputs fixed: snippet run without `$input`, array-typed
-  `dateFormat`/`dateDay` properties, and negative/float timestamp strings
-  (now parsed as numeric timestamps instead of `strtotime()` relatives).
-- Internal refactor: past/future windows driven by one units table; behaviour
-  unchanged (golden-master green). Build/test hygiene: guarded snippet-content
-  extraction, smoke script binds the `BASE_URL` port, dead code removed.
-- Zero delta (`input == current`) now falls inside the "Just now" window
-  (or "less than a minute ago" when `dateNow` is disabled) instead of the
-  today/yesterday branch.
-- `current=0` is accepted as a valid reference timestamp (Unix epoch);
-  an unparseable `current` string falls back to real now with a log warning.
-- `options` passed as a PHP array (Fenom/pdoTools calls) is merged like
-  decoded JSON instead of being silently ignored.
-- snake_case aliases now actually apply in an installed package: an
-  explicitly passed alias wins over the stored snippet defaults (MODX
-  always injects canonical defaults, which previously shadowed aliases).
-- Regional cultureKeys (`ru-RU`, `uk_UA`) resolve phrases in the base
-  language instead of silently falling back to English (intl month names
-  already handled the full locale).
-- The invalid-`current` warning is logged at ERROR level so it is visible
-  with the default `log_level` instead of being filtered out as WARN.
+- `intl=1` no longer throws `ValueError` for locales ICU rejects (e.g. `kz`): invalid locales fall back to lexicon month names as documented.
+- `declension()` normalizes regional locales (`ru-RU` -> `ru`, `uk_UA` -> `uk`) and tolerates sparse/broken form arrays without warnings or null returns.
+- Snippet-level culture resolution (#28): the context `cultureKey` is honoured first (lexicon loading, `declension()`, intl), then the global `cultureKey`.
+- Future dates with `future=1` now have symmetric less-than phrases ("in less than a minute/a day/a week") instead of falling back to "Just now" or the today/tomorrow branch.
+- PHP warnings on edge inputs fixed: snippet run without `$input`, array-typed `dateFormat`/`dateDay` properties, and negative/float timestamp strings (now parsed as numeric timestamps instead of `strtotime()` relatives).
+- Internal refactor: past/future windows driven by one units table; behaviour unchanged (golden-master green). Build/test hygiene: guarded snippet-content extraction, smoke script binds the `BASE_URL` port, dead code removed.
+- Zero delta (`input == current`) now falls inside the "Just now" window (or "less than a minute ago" when `dateNow` is disabled) instead of the today/yesterday branch.
+- `current=0` is accepted as a valid reference timestamp (Unix epoch); an unparseable `current` string falls back to real now with a log warning.
+- `options` passed as a PHP array (Fenom/pdoTools calls) is merged like decoded JSON instead of being silently ignored.
+- snake_case aliases now actually apply in an installed package: an explicitly passed alias wins over the stored snippet defaults (MODX always injects canonical defaults, which previously shadowed aliases).
+- Regional cultureKeys (`ru-RU`, `uk_UA`) resolve phrases in the base language instead of silently falling back to English (intl month names already handled the full locale).
+- The invalid-`current` warning is logged at ERROR level so it is visible with the default `log_level` instead of being filtered out as WARN.
 
 ## [1.2.0] - 2026-12-15
 
 ### Added
 
-- Optional `dateDays`/`dateWeeks` windows (default `0` = disabled) rendering
-  "N days/weeks ago" with localized pluralization before the full-date fallback.
-- Optional symmetric future phrases (`future=1`, default off): "in 5 minutes",
-  "через 5 минут", "in 1 hour", "tra 5 minuti" and so on, using the same
-  Now/Minutes/Hours/Days/Weeks windows.
-- Optional `timezone` property (IANA name): day boundaries (today/yesterday/
-  tomorrow) and absolute formats follow the given timezone; invalid values fall
-  back to the server timezone.
-- Optional `wrapTime=1`: the label is wrapped in
-  `<time datetime="2026-...">` with an RFC3339 machine-readable date.
-- Optional `intl=1`: month names come from `IntlDateFormatter` by `cultureKey`
-  when ext-intl is available, falling back to the lexicon `da_months` arrays.
-- Ukrainian, French and Italian lexicons (full key set incl. days/weeks/future
-  forms; Ukrainian uses the three-form pluralization like Russian).
-- snake_case aliases for snippet properties (`date_format`, `date_now`,
-  `date_day`, `date_minutes`, `date_hours`, `date_days`, `date_weeks`).
+- Optional `dateDays`/`dateWeeks` windows (default `0` = disabled) rendering "N days/weeks ago" with localized pluralization before the full-date fallback.
+- Optional symmetric future phrases (`future=1`, default off): "in 5 minutes", "через 5 минут", "in 1 hour", "tra 5 minuti" and so on, using the same Now/Minutes/Hours/Days/Weeks windows.
+- Optional `timezone` property (IANA name): day boundaries (today/yesterday/tomorrow) and absolute formats follow the given timezone; invalid values fall back to the server timezone.
+- Optional `wrapTime=1`: the label is wrapped in `<time datetime="2026-...">` with an RFC3339 machine-readable date.
+- Optional `intl=1`: month names come from `IntlDateFormatter` by `cultureKey` when ext-intl is available, falling back to the lexicon `da_months` arrays.
+- Ukrainian, French and Italian lexicons (full key set incl. days/weeks/future forms; Ukrainian uses the three-form pluralization like Russian).
+- snake_case aliases for snippet properties (`date_format`, `date_now`, `date_day`, `date_minutes`, `date_hours`, `date_days`, `date_weeks`).
 - `current` also accepts a `strtotime()`-parseable date string.
-- `onInvalid=input` returns the original input unchanged for unparseable dates
-  (default behaviour unchanged: empty string).
+- `onInvalid=input` returns the original input unchanged for unparseable dates (default behaviour unchanged: empty string).
 
 ## [1.1.0] - 2026-12-15
 
 ### Fixed
 
-- PHP 8 fatal on non-string `input` (preg_match TypeError): invalid types now
-  return an empty string.
-- Unparseable dates no longer render as "01 january 1970": `strtotime() === false`
-  returns an empty string.
-- Undefined array key warnings and PHP 8.1+ null deprecations when snippet
-  properties are missing: all properties have defaults in code, synced with
-  `_build/properties/properties.dateago.php`.
-- `declension()` redeclare fatal: the function is now guarded with
-  `function_exists`; the include path is built from the `core_path` option
-  instead of a hardcoded constant.
-- "Tomorrow" was unreachable for future dates (the `dateDay` branch required a
-  past date): future dates on the same/next day now render "Today at ..." /
-  "Tomorrow at ..." like past dates render "Yesterday at ...".
-- `empty($input)` swallowed the valid timestamp `0`; an empty input now returns
-  an empty string instead of `false`.
-- A scalar JSON value in `&options` broke `array_merge` with a TypeError;
-  options are now applied only when they decode to an array.
-- The `dateDay` branch computed today/yesterday from the real clock and ignored
-  the `current` property: day boundaries now follow `current`.
-- Month/day word escaping was fragile for non-ASCII words (German "März",
-  Cyrillic): only ASCII date-format letters are escaped now; a broken
-  `da_months` lexicon entry falls back to English month names.
-- `declension()` no longer warns on broken JSON forms and reads the culture
-  from the current context first (then the global `cultureKey`).
+- PHP 8 fatal on non-string `input` (preg_match TypeError): invalid types now return an empty string.
+- Unparseable dates no longer render as "01 january 1970": `strtotime() === false` returns an empty string.
+- Undefined array key warnings and PHP 8.1+ null deprecations when snippet properties are missing: all properties have defaults in code, synced with `_build/properties/properties.dateago.php`.
+- `declension()` redeclare fatal: the function is now guarded with `function_exists`; the include path is built from the `core_path` option instead of a hardcoded constant.
+- "Tomorrow" was unreachable for future dates (the `dateDay` branch required a past date): future dates on the same/next day now render "Today at ..." / "Tomorrow at ..." like past dates render "Yesterday at ...".
+- `empty($input)` swallowed the valid timestamp `0`; an empty input now returns an empty string instead of `false`.
+- A scalar JSON value in `&options` broke `array_merge` with a TypeError; options are now applied only when they decode to an array.
+- The `dateDay` branch computed today/yesterday from the real clock and ignored the `current` property: day boundaries now follow `current`.
+- Month/day word escaping was fragile for non-ASCII words (German "März", Cyrillic): only ASCII date-format letters are escaped now; a broken `da_months` lexicon entry falls back to English month names.
+- `declension()` no longer warns on broken JSON forms and reads the culture from the current context first (then the global `cultureKey`).
 
 ### Added
 
-- `current` snippet property is now declared in the manager (with lexicon
-  captions in en/ru/de/kz) and numeric property values use one consistent type.
-- Test suite: unit tests on a stub MODX (golden-master output of 1.0.4 pinned
-  for valid inputs) and live integration tests; GitHub Actions CI mirroring
-  pdoTools3 (lint/unit/integration/coverage on PHP 7.4-8.5, MODX 2.8.9 + 3.2.4)
-  and a FetchIt-style release pipeline (package built on MODX 2.8.9).
+- `current` snippet property is now declared in the manager (with lexicon captions in en/ru/de/kz) and numeric property values use one consistent type.
+- Test suite: unit tests on a stub MODX (golden-master output of 1.0.4 pinned for valid inputs) and live integration tests; GitHub Actions CI mirroring pdoTools3 (lint/unit/integration/coverage on PHP 7.4-8.5, MODX 2.8.9 + 3.2.4) and a FetchIt-style release pipeline (package built on MODX 2.8.9).
 - Issue/PR templates and CONTRIBUTING.
 
 ### Changed
 
-- Build modernised: `const` package constants, `PKG_AUTO_INSTALL = false`,
-  duplicate file resolver removed from the transport build, 24-hour `created`
-  timestamp, snippet content extraction no longer strips `<?php`/`?>` inside
-  strings, snippet description filled in for the MODX manager.
-- One package for MODX 2.8 and MODX 3.x on PHP 7.4-8.5 (was untested since
-  1.0.4 from 2016).
+- Build modernised: `const` package constants, `PKG_AUTO_INSTALL = false`, duplicate file resolver removed from the transport build, 24-hour `created` timestamp, snippet content extraction no longer strips `<?php`/`?>` inside strings, snippet description filled in for the MODX manager.
+- One package for MODX 2.8 and MODX 3.x on PHP 7.4-8.5 (was untested since 1.0.4 from 2016).
 
 ## [1.0.4] - 2016-02-29
 
