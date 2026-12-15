@@ -111,7 +111,7 @@ Examples with `current=1700000000` (2023-11-14 22:13:20 UTC):
 | `onInvalid` | *(empty)* | `input` returns the original input unchanged for unparseable dates; anything else renders an empty string. |
 | `current` | current time | Reference timestamp used as "now" for all calculations (a Unix timestamp or a `strtotime()` string). Empty = real now; `0` is a valid value (Unix epoch); an unparseable value falls back to real now and is logged. |
 
-Property names also work in snake_case (`date_format`, `date_now`, `date_day`, `date_minutes`, `date_hours`, `date_days`, `date_weeks`); the camelCase name wins if both are given.
+Property names also work in snake_case (`date_format`, `date_now`, `date_day`, `date_minutes`, `date_hours`, `date_days`, `date_weeks`); if both forms are given, the snake_case alias wins (it always beats the stored snippet defaults).
 
 > **Escaping note:** `onInvalid=input` returns the raw input unescaped — use it only with trusted input. `wrapTime` wraps snippet-generated text (lexicon + formatted date), which is trusted by construction.
 

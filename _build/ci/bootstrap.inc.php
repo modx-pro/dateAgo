@@ -29,6 +29,7 @@ $modx->setLogTarget('ECHO');
 function modx_class($name)
 {
     $modern = [
+        'modNamespace' => 'MODX\Revolution\modNamespace',
         'modResource' => 'MODX\Revolution\modResource',
         'modSnippet' => 'MODX\Revolution\modSnippet',
         'modTransportPackage' => 'MODX\Revolution\Transport\modTransportPackage',

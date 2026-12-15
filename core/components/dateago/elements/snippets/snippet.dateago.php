@@ -44,7 +44,9 @@ $aliases = array(
     'date_weeks' => 'dateWeeks',
 );
 foreach ($aliases as $alias => $canonical) {
-    if (isset($scriptProperties[$alias]) && !isset($scriptProperties[$canonical])) {
+    /* MODX always injects DB default properties, so the canonical key is
+     * always set — an explicitly passed alias must win over it (#48). */
+    if (isset($scriptProperties[$alias])) {
         $scriptProperties[$canonical] = $scriptProperties[$alias];
     }
 }
@@ -85,14 +87,19 @@ $globalCulture = $modx->getOption('cultureKey', null, 'en');
 if ($culture === null) {
     $culture = (is_string($globalCulture) && $globalCulture !== '') ? $globalCulture : 'en';
 }
+/* Regional cultureKeys (ru-RU, uk_UA) have no lexicon files of their own
+ * and MODX would silently fall back to English entries for them: phrase
+ * lookup uses the base language (#49). intl keeps the full locale and
+ * declension() normalizes on its own. */
+$lexCulture = strtolower(explode('-', str_replace('_', '-', (string)$culture))[0]);
 $modx->lexicon->load('dateago:default');
-if ((string)$culture !== (string)$globalCulture) {
-    $modx->lexicon->load($culture . ':dateago:default');
+if ($lexCulture !== (string)$globalCulture) {
+    $modx->lexicon->load($lexCulture . ':dateago:default');
 }
-/* Lexicon lookup in the resolved culture (process() exists on MODX 2 and 3). */
-$lex = static function ($key, $params = array()) use ($modx, $culture) {
+/* Lexicon lookup in the resolved base culture (process() exists on MODX 2 and 3). */
+$lex = static function ($key, $params = array()) use ($modx, $lexCulture) {
     if (is_object($modx->lexicon) && method_exists($modx->lexicon, 'process')) {
-        return $modx->lexicon->process($key, (array)$params, $culture);
+        return $modx->lexicon->process($key, (array)$params, $lexCulture);
     }
 
     return $modx->lexicon($key, $params);
@@ -108,7 +115,8 @@ if ($currentRaw !== null && $currentRaw !== '' && is_numeric($currentRaw)) {
         $current = $parsedCurrent;
     } else {
         if (method_exists($modx, 'log')) {
-            $modx->log(modX::LOG_LEVEL_WARN, '[dateAgo] Invalid current value "' . $currentRaw . '", falling back to current time');
+            /* ERROR level on purpose: the default log_level=1 hides WARN (#50). */
+            $modx->log(modX::LOG_LEVEL_ERROR, '[dateAgo] Invalid current value "' . $currentRaw . '", falling back to current time');
         }
         $current = time();
     }

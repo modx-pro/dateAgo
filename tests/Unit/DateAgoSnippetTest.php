@@ -323,13 +323,26 @@ class DateAgoSnippetTest extends TestCase
 
     public function testSnakeCaseAliases()
     {
-        // #29: snake_case aliases work; explicit camelCase wins over the alias.
+        // #29/#48: snake_case aliases work in an installed package too, where
+        // MODX always injects DB defaults for the canonical names — an
+        // explicitly passed alias therefore wins over the canonical key.
+        $this->assertSame('Just now', $this->runSnippet(self::NOW - 300, array(
+            'current' => self::NOW, 'dateNow' => 10, 'date_now' => 3600,
+        )));
         $this->assertSame('Just now', $this->runSnippet(self::NOW - 300, array(
             'current' => self::NOW, 'date_now' => 3600,
         )));
-        $this->assertSame('5 minutes ago', $this->runSnippet(self::NOW - 300, array(
-            'current' => self::NOW, 'dateNow' => 10, 'date_now' => 3600,
-        )));
+    }
+
+    public function testRegionalCultureKeyUsesBaseLanguage()
+    {
+        // #49: ru-RU / uk_UA phrase lookup falls back to the base language.
+        $this->modx->setCulture('ru-RU');
+        $this->assertSame('5 минут назад', $this->runSnippet(self::NOW - 300, $this->baseProps()));
+        $this->assertSame('05 октября 2023, 22:13', $this->runSnippet(self::NOW - 40 * 86400, $this->baseProps()));
+
+        $this->modx->setCulture('uk_UA');
+        $this->assertSame('5 хвилин тому', $this->runSnippet(self::NOW - 300, $this->baseProps()));
     }
 
     public function testCurrentAsStringDate()

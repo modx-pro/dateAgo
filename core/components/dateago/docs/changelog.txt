@@ -9,6 +9,8 @@ PHP 7.4-8.5).
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-15
+
 ### Fixed
 
 - `intl=1` no longer throws `ValueError` for locales ICU rejects (e.g. `kz`):
@@ -33,6 +35,14 @@ PHP 7.4-8.5).
   an unparseable `current` string falls back to real now with a log warning.
 - `options` passed as a PHP array (Fenom/pdoTools calls) is merged like
   decoded JSON instead of being silently ignored.
+- snake_case aliases now actually apply in an installed package: an
+  explicitly passed alias wins over the stored snippet defaults (MODX
+  always injects canonical defaults, which previously shadowed aliases).
+- Regional cultureKeys (`ru-RU`, `uk_UA`) resolve phrases in the base
+  language instead of silently falling back to English (intl month names
+  already handled the full locale).
+- The invalid-`current` warning is logged at ERROR level so it is visible
+  with the default `log_level` instead of being filtered out as WARN.
 
 ## [1.2.0] - 2026-12-15
 
