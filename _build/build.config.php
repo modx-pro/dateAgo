@@ -4,7 +4,7 @@
 const PKG_NAME = 'dateAgo';
 const PKG_NAME_LOWER = 'dateago';
 
-const PKG_VERSION = '1.2.1';
+const PKG_VERSION = '1.2.2';
 const PKG_RELEASE = 'pl';
 const PKG_AUTO_INSTALL = false;
 

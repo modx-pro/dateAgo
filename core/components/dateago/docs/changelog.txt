@@ -9,6 +9,14 @@ PHP 7.4-8.5).
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-15
+
+### Fixed
+
+- Package uninstall now removes the snippet object from the database
+  instead of restoring the pre-install object xPDO preserved during
+  install (which left a broken snippet behind after its files were gone).
+
 ## [1.2.1] - 2026-12-15
 
 ### Fixed
@@ -43,9 +51,6 @@ PHP 7.4-8.5).
   already handled the full locale).
 - The invalid-`current` warning is logged at ERROR level so it is visible
   with the default `log_level` instead of being filtered out as WARN.
-- Package uninstall now removes the snippet object from the database
-  instead of restoring the pre-install object xPDO preserved during
-  install (which left a broken snippet behind after its files were gone).
 
 ## [1.2.0] - 2026-12-15
 
