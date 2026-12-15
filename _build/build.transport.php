@@ -50,6 +50,10 @@ $attributes = array(
     xPDOTransport::UNIQUE_KEY => 'name',
     xPDOTransport::PRESERVE_KEYS => false,
     xPDOTransport::UPDATE_OBJECT => true,
+    /* Uninstall must remove the snippet even when xPDO preserved a
+     * pre-existing object during install — restoring it would leave a
+     * snippet whose files the file resolver has already deleted (#52). */
+    xPDOTransport::PREEXISTING_MODE => xPDOTransport::REMOVE_PREEXISTING,
 );
 $vehicle = $builder->createVehicle($snippets[0], $attributes);
 $vehicle->resolve('file', array(
