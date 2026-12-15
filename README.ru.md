@@ -8,6 +8,8 @@
 
 dateAgo — один маленький сниппет для MODX Revolution, который превращает любую дату в относительную человекочитаемую подпись: **«5 минут назад»**, **«2 часа назад»**, **«Вчера в 22:10»** — а для всего более старого возвращает полную локализованную дату. Работает как output-filter для полей ресурса (`publishedon`, `createdon`, TV) и как прямой вызов сниппета, на **MODX 2.8 и MODX 3.x** с **PHP 7.4–8.5**, одним transport-пакетом.
 
+**Документация:** [docs.modx.pro](https://docs.modx.pro/components/dateago) · [English](https://docs.modx.pro/en/components/dateago)
+
 ## Содержание
 
 - [Зачем dateAgo](#зачем-dateago)

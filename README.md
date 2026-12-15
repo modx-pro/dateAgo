@@ -8,6 +8,8 @@
 
 dateAgo is a single tiny MODX Revolution snippet that turns any date into a relative, human-readable label: **"5 minutes ago"**, **"2 hours ago"**, **"Yesterday at 22:10"** — falling back to a full localized date for anything older. It works as an output filter on resource fields (`publishedon`, `createdon`, TVs) and as a direct snippet call, on **MODX 2.8 and MODX 3.x** with **PHP 7.4–8.5**, in one transport package.
 
+**Documentation:** [docs.modx.pro](https://docs.modx.pro/components/dateago) · [English](https://docs.modx.pro/en/components/dateago)
+
 ## Contents
 
 - [Why dateAgo](#why-dateago)

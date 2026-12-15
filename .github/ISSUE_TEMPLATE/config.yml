@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Документация dateAgo
+    url: https://docs.modx.pro/components/dateago
+    about: Установка, параметры сниппета и примеры вызовов (EN — https://docs.modx.pro/en/components/dateago)
   - name: README компонента
     url: https://github.com/modx-pro/dateAgo#readme
     about: Установка, параметры сниппета и примеры вызовов
